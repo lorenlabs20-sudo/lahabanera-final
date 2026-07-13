@@ -21,7 +21,7 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="header">
+<header class="header" id="navbar">
   <div class="container">
     <nav class="nav">
       <a href="/" class="logo">
@@ -71,11 +71,17 @@ const isActive = (href: string) => {
 
 <style is:global>
   .header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    background-color: transparent;
+    box-shadow: none;
+    z-index: 1000;
+    transition: all 0.3s ease;
+  }
+
+  .header.scrolled {
     background-color: var(--color-crema);
     box-shadow: 0 2px 10px rgba(61, 35, 20, 0.1);
-    z-index: 100;
   }
 
   .nav {
@@ -131,6 +137,7 @@ const isActive = (href: string) => {
     cursor: pointer;
     color: var(--color-chocolate);
     padding: 0.5rem;
+    z-index: 1001;
   }
 
   .nav-menu {
@@ -144,6 +151,7 @@ const isActive = (href: string) => {
     padding: 1rem;
     margin: 0;
     box-shadow: 0 4px 10px rgba(61, 35, 20, 0.1);
+    transition: all 0.3s ease;
   }
 
   .nav-menu.active {
@@ -205,6 +213,7 @@ const isActive = (href: string) => {
       padding: 0;
       box-shadow: none;
       gap: 0.5rem;
+      background-color: transparent;
     }
 
     .nav-link {
@@ -243,6 +252,7 @@ const isActive = (href: string) => {
   // Mobile menu toggle
   const navToggle = document.querySelector(".nav-toggle");
   const navMenu = document.querySelector(".nav-menu");
+  const navbar = document.getElementById("navbar");
 
   navToggle?.addEventListener("click", () => {
     navMenu?.classList.toggle("active");
@@ -253,5 +263,19 @@ const isActive = (href: string) => {
     link.addEventListener("click", () => {
       navMenu?.classList.remove("active");
     });
+  });
+
+  // Navbar scroll effect
+  let lastScroll = 0;
+  window.addEventListener("scroll", () => {
+    const currentScroll = window.pageYOffset;
+    
+    if (currentScroll > 50) {
+      navbar?.classList.add("scrolled");
+    } else {
+      navbar?.classList.remove("scrolled");
+    }
+    
+    lastScroll = currentScroll;
   });
 </script>

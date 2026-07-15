@@ -1,6 +1,7 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 import { fetchCmsData } from "../lib/config";
+import PageHeroWithCarousel from "../components/PageHeroWithCarousel.astro";
 
 // Fetch all data from CMS
 const data = await fetchCmsData();
@@ -12,6 +13,9 @@ const config = data.configuracion;
 const slides = data.heroSlides || [];
 
 console.log(`[Index] Slides obtenidos: ${slides.length}`);
+if (slides.length > 0) {
+  console.log(`[Index] Primer slide: ${slides[0].url}`);
+}
 
 // Obtener valores de configuración
 const whatsapp = config?.whatsapp || "+5353972047";
@@ -51,23 +55,16 @@ const experiencias = [
 ---
 
 <MainLayout title="Inicio" configuracion={config}>
-  <!-- Hero Section con Parallax -->
-  <section id="inicio" class="hero-parallax">
-    <div 
-      class="hero-background" 
-      id="hero-bg"
-      style="background-image: url('https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=1920&q=80');"
-    ></div>
-    <div class="hero-content hero-zoom">
-      <span class="badge badge-primary" style="background-color: var(--color-mantequilla); color: var(--color-chocolate); margin-bottom: 1rem; display: inline-block;">Bienvenidos</span>
-      <h1>Finca Caprina La Habanera</h1>
-      <p>Productos lácteos artesanales de alta calidad en el corazón de Mayabeque, Cuba. Más de 12 años de tradición familiar.</p>
-      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-        <a href="/productos" class="btn btn-primary">Ver Productos</a>
-        <a href="/contacto" class="btn btn-outline" style="border-color: white; color: white;">Contáctenos</a>
-      </div>
-    </div>
-  </section>
+  
+  <!-- Hero Section con Carrusel Dinámico -->
+  <PageHeroWithCarousel 
+    slides={slides} 
+    title="Finca Caprina La Habanera"
+    subtitle="Productos lácteos artesanales de alta calidad en el corazón de Mayabeque, Cuba."
+    height="full"
+    primaryCta={{ text: "Ver Productos", href: "/productos" }}
+    secondaryCta={{ text: "Contáctenos", href: "/contacto" }}
+  />
 
   <!-- Historia Section con Estadísticas -->
   <section id="historia" class="section historia animate-on-scroll">
@@ -609,20 +606,6 @@ const experiencias = [
 </style>
 
 <script>
-  // Parallax effect for hero section
-  const heroBg = document.getElementById('hero-bg');
-  
-  if (heroBg) {
-    window.addEventListener('scroll', () => {
-      const scrolled = window.pageYOffset;
-      const heroSection = document.querySelector('.hero-parallax');
-      
-      if (heroSection && scrolled < heroSection.offsetHeight) {
-        heroBg.style.transform = `translateY(${scrolled * 0.4}px)`;
-      }
-    });
-  }
-
   // IntersectionObserver for scroll animations
   const observerOptions = {
     root: null,

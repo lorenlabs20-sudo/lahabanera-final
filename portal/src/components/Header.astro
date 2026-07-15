@@ -48,23 +48,30 @@
       position: relative;
     }
 
-    .navbar.scrolled {
-      background: transparent !important;
-      box-shadow: none !important;
+  /* ESTILOS CUANDO SE HACE SCROLL */
+    #main-header.scrolled {
+      background: rgba(255, 255, 255, 0.42); /* Blanco semi-transparente */
+      backdrop-filter: blur(10px); /* Efecto vidrio */
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     }
+
+    #main-header.scrolled .nav-container {
+      padding: 15px 20px; /* Reduce un poco el padding al hacer scroll */
+    }
+
     .nav-container {
       padding: 15px 20px;
     }
     
     .logo img {
-      height: 50px;
+      height: 60px;
       transition: all 0.3s ease;
     }
-    
-    .navbar.scrolled .logo img {
-      height: 40px;
+
+    #main-header.scrolled .logo img {
+      height: 45px;
     }
-    
+
     /* Menú centrado */
     .nav-menu {
       display: flex;

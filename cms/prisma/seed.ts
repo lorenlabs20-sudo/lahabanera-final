@@ -25,7 +25,7 @@ async function main() {
   await prisma.imagen.deleteMany();
   await prisma.categoria.deleteMany();
   await prisma.configuracion.deleteMany();
-  await prisma.usuario.deleteMany();
+  await prisma.user.deleteMany();
   console.log('   ✓ Datos eliminados\n');
 
   // ===========================================
@@ -34,7 +34,7 @@ async function main() {
   console.log('👤 Creando usuario administrador...');
   const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 12);
   
-  const admin = await prisma.usuario.create({
+  const admin = await prisma.user.create({
     data: {
       email: ADMIN_EMAIL,
       password: hashedPassword,

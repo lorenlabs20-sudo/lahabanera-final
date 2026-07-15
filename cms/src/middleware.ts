@@ -10,6 +10,7 @@ const JWT_SECRET = new TextEncoder().encode(
 const publicPaths = [
   '/admin/login',
   '/api/auth/login', // Asegura que esta ruta también sea pública
+  '/api/public', // Rutas públicas del portal, incluyendo /api/public/data
 ];
 
 export async function middleware(request: NextRequest) {

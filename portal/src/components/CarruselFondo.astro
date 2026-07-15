@@ -18,9 +18,10 @@ export interface Props {
 const { slides } = Astro.props;
 const slidesActivos = slides.filter(s => s.activo).sort((a, b) => a.orden - b.orden);
 
-slidesActivos.forEach((s, i) => {
-    console.log(`  Slide ${i}: tipo=${s.tipo}, duracion=${s.duracion}s, url=${s.url.substring(0, 50)}...`);
-});
+// Solo logueamos en servidor si hay errores críticos, el resto va al cliente
+if (slidesActivos.length === 0) {
+    console.warn("No hay slides activos para el carrusel");
+}
 ---
 
 {
@@ -107,7 +108,7 @@ slidesActivos.forEach((s, i) => {
         width: 100%;
         height: 100%;
         opacity: 0;
-        transition: opacity 0.8s ease-in-out;
+        transition: opacity 1s ease-in-out; /* Aumentado ligeramente para suavidad */
         z-index: 1;
     }
 
@@ -154,66 +155,77 @@ slidesActivos.forEach((s, i) => {
 </style>
 
 <script>
-    (function() {
-        const container = document.querySelector('.carrusel-fondo');
-        if (!container) return;
+  function initCarruselFondo() {
+    const container = document.querySelector('.carrusel-fondo');
 
-        const slides = Array.from(container.querySelectorAll('.carrusel-fondo-slide'));
-        console.log(`[CarruselFondo] Inicializando con ${slides.length} slides`);
+    if (!container) {
+      console.warn('[CarruselFondo] No se encontró el contenedor .carrusel-fondo');
+      return;
+    }
 
-        if (slides.length === 0) return;
+    const slides = Array.from(container.querySelectorAll('.carrusel-fondo-slide'));
+    
+    if (slides.length <= 1) {
+      console.log('[CarruselFondo] Solo hay 1 slide o ninguno, no se inicia el carrusel.');
+      return;
+    }
 
-        let currentIndex = 0;
-        let intervalId: number | null | undefined = null;
+    console.log(`[CarruselFondo] Iniciando con ${slides.length} slides.`);
 
-        // Leer duraciones de cada slide
-        const duraciones = slides.map(slide => {
-            const duracion = parseInt(slide.getAttribute('data-duracion') || '5');
-            console.log(`[CarruselFondo] Slide duración: ${duracion}s`);
-            return duracion * 1000; // convertir a milisegundos
-        });
+    let currentIndex = 0;
+    let intervalId = null;
 
-        function goToSlide(index: number) {
-            if (index === currentIndex) return;
-            
-            console.log(`[CarruselFondo] Cambiando a slide ${index}, duración: ${duraciones[index] / 1000}s`);
-            
-            // Remover active del slide actual
-            slides[currentIndex].classList.remove('active');
-            
-            // Actualizar índice
-            currentIndex = index;
-            
-            // Añadir active al nuevo slide
-            slides[currentIndex].classList.add('active');
-            
-            // Reiniciar el intervalo con la nueva duración
-            restartInterval();
-        }
+    // Leer duraciones de los atributos data
+    const duraciones = slides.map(slide => {
+      const duracion = parseInt(slide.getAttribute('data-duracion') || '5', 10);
+      const validDuracion = Number.isNaN(duracion) || duracion <= 0 ? 5 : duracion;
+      return validDuracion * 1000; // Convertir a milisegundos
+    });
 
-        function nextSlide() {
-            const nextIndex = (currentIndex + 1) % slides.length;
-            goToSlide(nextIndex);
-        }
+    function goToSlide(index) {
+      if (index === currentIndex) return;
 
-        function restartInterval() {
-            if (intervalId) {
-                clearInterval(intervalId);
-            }
-            const duracionActual = duraciones[currentIndex];
-            console.log(`[CarruselFondo] Nuevo intervalo: ${duracionActual / 1000}s`);
-            intervalId = setInterval(() => {
-                nextSlide();
-            }, duracionActual);
-        }
+      // Quitar clase active al actual
+      slides[currentIndex].classList.remove('active');
+      
+      // Actualizar índice
+      currentIndex = index;
+      
+      // Poner clase active al nuevo
+      slides[currentIndex].classList.add('active');
+      
+      console.log(`[CarruselFondo] Slide ${currentIndex + 1} activo. Próximo cambio en ${duraciones[currentIndex] / 1000}s`);
+      
+      // Reiniciar intervalo
+      restartInterval();
+    }
 
-        // Iniciar el carrusel
-        console.log('[CarruselFondo] Iniciando auto-play');
-        restartInterval();
+    function nextSlide() {
+      const nextIndex = (currentIndex + 1) % slides.length;
+      goToSlide(nextIndex);
+    }
 
-        // Limpiar intervalo si la página se descarga (opcional)
-        window.addEventListener('beforeunload', () => {
-            if (intervalId) clearInterval(intervalId);
-        });
-    })();
+    function restartInterval() {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+      
+      const duracionActual = duraciones[currentIndex];
+      intervalId = setInterval(nextSlide, duracionActual);
+    }
+
+    // Iniciar el carrusel
+    restartInterval();
+
+    // Limpieza opcional al cerrar pestaña
+    window.addEventListener('beforeunload', () => {
+      if (intervalId) clearInterval(intervalId);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCarruselFondo);
+  } else {
+    initCarruselFondo();
+  }
 </script>

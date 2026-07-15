@@ -43,9 +43,9 @@ export async function POST(request: Request) {
     }
 
     // Buscar usuario
-    const user = await db.usuario.findUnique({
+    const user = await db.user.findUnique({
       where: { email: email.toLowerCase() },
-      select: { id: true, email: true, nombre: true, rol: true, password: true }
+      select: { id: true, email: true, nombre: true, role: true, password: true }
     });
 
     if (!user) {
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
 
     // 3. AHORA SÍ: TypeScript sabe que JWT_SECRET es un string aquí gracias al 'if' de arriba
     const token = jwt.sign(
-      { userId: user.id, email: user.email, role: user.rol }, // Ojo: era 'rol', debe ser 'role' si así está en la DB
+      { userId: user.id, email: user.email, role: user.role }, // Ojo: era 'rol', debe ser 'role' si así está en la DB
       JWT_SECRET, 
       { expiresIn: '4h' }
     );
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       user: {
         email: user.email,
         nombre: user.nombre,
-        role: user.rol,
+        role: user.role,
       },
     });
 

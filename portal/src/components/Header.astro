@@ -1,281 +1,231 @@
----
-// Header Component - Finca La Habanera Portal
-
-interface Props {
-  currentPath?: string;
-}
-
-const { currentPath = "" } = Astro.props;
-
-const navLinks = [
-  { href: "/", label: "Inicio" },
-  { href: "/productos", label: "Productos" },
-  { href: "/galeria", label: "Galeria" },
-  { href: "/turismo", label: "Turismo Rural" },
-  { href: "/contacto", label: "Contacto" },
-];
-
-const isActive = (href: string) => {
-  if (href === "/") return currentPath === "/";
-  return currentPath.startsWith(href);
-};
----
-
-<header class="header" id="navbar">
-  <div class="container">
-    <nav class="nav">
+<header id="main-header">
+  <nav class="navbar">
+    <div class="container nav-container">
       <a href="/" class="logo">
-        <img src="/Logo.png" alt="La Habanera" class="logo-img" />
-        <div class="logo-text">
-          <span class="logo-name">La Habanera</span>
-          <span class="logo-tagline">Finca Caprina</span>
-        </div>
+        <img src="/Logo.png" alt="Finca La Habanera" />
       </a>
-
-      <button class="nav-toggle" aria-label="Menu">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
+      
+      <button class="hamburger" aria-label="Menú" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
       </button>
-
+      
       <ul class="nav-menu">
-        {
-          navLinks.map((link) => (
-            <li>
-              <a
-                href={link.href}
-                class={`nav-link ${isActive(link.href) ? "active" : ""}`}
-              >
-                {link.label}
-                <span class="nav-underline" />
-              </a>
-            </li>
-          ))
-        }
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/productos">Productos</a></li>
+        <li><a href="/galeria">Galería</a></li>
+        <li><a href="/turismo">Turismo</a></li>
+        <li><a href="/contacto">Contacto</a></li>
       </ul>
-    </nav>
-  </div>
-</header>
-
-<style is:global>
-  .header {
-    position: fixed;
-    top: 0;
-    background-color: transparent;
-    box-shadow: none;
-    z-index: 1000;
-    transition: all 0.3s ease;
-  }
-
-  .header.scrolled {
-    background-color: var(--color-crema);
-    box-shadow: 0 2px 10px rgba(61, 35, 20, 0.1);
-  }
-
-  .nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 70px;
-  }
-
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    text-decoration: none;
-  }
-
-  .logo-img {
-    width: 60px;
-    height: 60px;
-    object-fit: contain;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  @media (min-width: 768px) {
-    .logo-img {
-      width: 55px;
-      height: 55px;
-    }
-  }
-
-  .logo-text {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .logo-name {
-    font-weight: 700;
-    color: var(--color-chocolate);
-    font-size: 1.1rem;
-    line-height: 1.2;
-  }
-
-  .logo-tagline {
-    font-size: 0.75rem;
-    color: var(--color-tierra);
-  }
-
-  .nav-toggle {
-    display: block;
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--color-chocolate);
-    padding: 0.5rem;
-    z-index: 1001;
-  }
-
-  .nav-menu {
-    display: none;
-    position: absolute;
-    top: 70px;
-    left: 0;
-    right: 0;
-    background-color: var(--color-crema);
-    list-style: none;
-    padding: 1rem;
-    margin: 0;
-    box-shadow: 0 4px 10px rgba(61, 35, 20, 0.1);
-    transition: all 0.3s ease;
-  }
-
-  .nav-menu.active {
-    display: block;
-  }
-
-  .nav-link {
-    position: relative;
-    display: block;
-    padding: 0.75rem 1rem;
-    text-decoration: none;
-    color: var(--color-chocolate);
-    font-weight: 500;
-    border-radius: 0.5rem;
-    transition: all 0.2s ease;
-  }
-
-  /* Hover: fondo beige claro */
-  .nav-link:hover {
-    background-color: var(--color-queso);
-  }
-
-  /* Estilo del underline que crece desde el centro hacia los bordes */
-  .nav-underline {
-    position: absolute;
-    bottom: -2px;
-    left: 50%;
-    width: 0;
-    height: 2px;
-    background-color: var(--color-mantequilla);
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: translateX(-50%);
-  }
-
-  /* Hover: el underline crece */
-  .nav-link:hover .nav-underline {
-    width: 80%;
-  }
-
-  .nav-link.active {
-    background-color: var(--color-mantequilla);
-    color: var(--color-crema);
-    box-shadow: 0 2px 8px rgba(98, 84, 45, 0.2);
-  }
-
-  .nav-link.active .nav-underline {
-    width: 0;
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    .nav-toggle {
-      display: none;
+    </div>
+  </nav>
+  
+  <style>
+    #main-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      background: transparent;
+      box-shadow: none;
     }
 
+    .navbar {
+      position: relative;
+      width: 100%;
+      background: transparent;
+      transition: all 0.3s ease;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .navbar.scrolled {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .nav-container {
+      padding: 15px 20px;
+    }
+    
+    .logo img {
+      height: 50px;
+      transition: all 0.3s ease;
+    }
+    
+    .navbar.scrolled .logo img {
+      height: 40px;
+    }
+    
+    /* Menú centrado */
     .nav-menu {
       display: flex;
-      position: static;
-      padding: 0;
-      box-shadow: none;
-      gap: 0.5rem;
-      background-color: transparent;
+      list-style: none;
+      gap: 30px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
     }
-
-    .nav-link {
+    
+    .nav-menu li {
+      position: relative;
+    }
+    
+    .nav-menu a {
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 50px;
+      transition: all 0.3s ease;
       display: inline-block;
-      padding: 0.5rem 1rem;
+      position: relative;
+      z-index: 1;
     }
-
-    /* Hover en desktop: fondo beige claro */
-    .nav-link:hover {
-      background-color: var(--color-queso);
-      color: var(--color-chocolate);
+    
+    /* Efecto de bolita/círculo al hover */
+    .nav-menu a::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 193, 7, 0.3);
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+      z-index: -1;
     }
-
-    .nav-link:hover .nav-underline {
-      width: 100%;
+    
+    .nav-menu a:hover::before {
+      transform: translate(-50%, -50%) scale(1);
     }
-
-    .nav-link.active {
-      background-color: transparent;
-      color: var(--color-mantequilla);
-      font-weight: 600;
+    
+    .nav-menu a:hover {
+      color: #ffc107;
     }
-
-    .nav-link.active .nav-underline {
+    
+    .navbar.scrolled .nav-menu a {
+      color: #333;
+    }
+    
+    .navbar.scrolled .nav-menu a:hover {
+      color: #2c5f2d;
+    }
+    
+    .navbar.scrolled .nav-menu a::before {
+      background: rgba(44, 95, 45, 0.2);
+    }
+    
+    .hamburger {
       display: none;
-      width: 0;
+      flex-direction: column;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 10px;
+      z-index: 1001;
     }
-    .nav-link.active:hover {
-      background-color: var(--color-queso);
-      color: var(--color-mantequilla);
+    
+    .hamburger span {
+      width: 25px;
+      height: 3px;
+      background: white;
+      margin: 3px 0;
+      transition: all 0.3s ease;
+      border-radius: 2px;
     }
-  }
-</style>
-
-<script>
-  // Mobile menu toggle
-  const navToggle = document.querySelector(".nav-toggle");
-  const navMenu = document.querySelector(".nav-menu");
-  const navbar = document.getElementById("navbar");
-
-  navToggle?.addEventListener("click", () => {
-    navMenu?.classList.toggle("active");
-  });
-
-  // Close menu when clicking on a link
-  document.querySelectorAll(".nav-link").forEach((link) => {
-    link.addEventListener("click", () => {
-      navMenu?.classList.remove("active");
+    
+    .navbar.scrolled .hamburger span {
+      background: #333;
+    }
+    
+    .hamburger.active span:nth-child(1) {
+      transform: rotate(45deg) translate(6px, 6px);
+    }
+    
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+    
+    .hamburger.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(6px, -6px);
+    }
+    
+    @media (max-width: 768px) {
+      .hamburger {
+        display: flex;
+      }
+      
+      .nav-menu {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 70%;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.95);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 40px;
+        transition: right 0.3s ease;
+        left: auto;
+        transform: none;
+      }
+      
+      .nav-menu.active {
+        right: 0;
+      }
+      
+      .nav-menu a {
+        font-size: 1.5rem;
+      }
+      
+      .nav-menu a::before {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+  
+  <script>
+    const hamburger = document.querySelector('.hamburger');
+    const navMenu = document.querySelector('.nav-menu');
+    const header = document.getElementById('main-header');
+    
+    // Toggle menú hamburguesa
+    hamburger?.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      navMenu?.classList.toggle('active');
+      const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+      hamburger.setAttribute('aria-expanded', !expanded);
     });
-  });
-
-  // Navbar scroll effect
-  let lastScroll = 0;
-  window.addEventListener("scroll", () => {
-    const currentScroll = window.pageYOffset;
     
-    if (currentScroll > 50) {
-      navbar?.classList.add("scrolled");
-    } else {
-      navbar?.classList.remove("scrolled");
-    }
+    // Cerrar menú al hacer click en enlace
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger?.classList.remove('active');
+        navMenu?.classList.remove('active');
+        hamburger?.setAttribute('aria-expanded', 'false');
+      });
+    });
     
-    lastScroll = currentScroll;
-  });
-</script>
+    // Efecto scroll en navbar
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        header?.classList.add('scrolled');
+      } else {
+        header?.classList.remove('scrolled');
+      }
+    });
+  </script>
+</header>

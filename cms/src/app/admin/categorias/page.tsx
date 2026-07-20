@@ -24,10 +24,7 @@ interface Categoria {
   id: string
   nombre: string
   descripcion: string | null
-  productoCount?: number  // 👈 Campo simplificado para el contador
-  _count?: {
-    productos: number
-  }
+  productoCount: number
 }
 
 export default function CategoriasPage() {
@@ -46,18 +43,28 @@ export default function CategoriasPage() {
   })
 
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        fetchCategorias()
+      }
+    }
+
     fetchCategorias()
+    document.addEventListener("visibilitychange", handleVisibilityChange)
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange)
+    }
   }, [])
 
   const fetchCategorias = async () => {
     try {
-      const res = await fetch("/api/categorias")
+      const res = await fetch("/api/categorias?includeCount=true")
       if (res.ok) {
         const data = await res.json()
-        // Asegurar que todas las categorías tengan un contador
         const categoriasConContador = data.categorias.map((cat: any) => ({
           ...cat,
-          productoCount: cat.productoCount || cat._count?.productos || 0
+          productoCount: typeof cat.productoCount === "number" ? cat.productoCount : 0,
         }))
         setCategorias(categoriasConContador)
       } else {
@@ -79,7 +86,7 @@ export default function CategoriasPage() {
     if (!deleteDialog.categoria) return
 
     // Obtener el contador actualizado
-    const productCount = deleteDialog.categoria.productoCount || deleteDialog.categoria._count?.productos || 0
+    const productCount = deleteDialog.categoria.productoCount
 
     // Verificar si tiene productos antes de intentar eliminar
     if (productCount > 0) {
@@ -142,8 +149,7 @@ export default function CategoriasPage() {
       id: "productos",
       header: "Cantidad de Productos",
       cell: ({ row }) => {
-        // Usar productoCount si está disponible, sino usar _count
-        const count = row.original.productoCount || row.original._count?.productos || 0
+        const count = row.original.productoCount
         return (
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#D4A574]/20 text-[#3D2314] text-sm font-medium">
@@ -163,7 +169,7 @@ export default function CategoriasPage() {
       header: "Acciones",
       cell: ({ row }) => {
         const categoria = row.original
-        const hasProducts = (categoria.productoCount || categoria._count?.productos || 0) > 0
+        const hasProducts = categoria.productoCount > 0
 
         return (
           <div className="flex items-center gap-2">
@@ -179,7 +185,7 @@ export default function CategoriasPage() {
               variant="ghost"
               size="icon"
               onClick={() => setDeleteDialog({ open: true, categoria, error: null })}
-              title={hasProducts ? `No se puede eliminar: tiene ${categoria.productoCount || categoria._count?.productos || 0} producto(s) asociado(s)` : "Eliminar"}
+              title={hasProducts ? `No se puede eliminar: tiene ${categoria.productoCount} producto(s) asociado(s)` : "Eliminar"}
               disabled={hasProducts}
               className={hasProducts ? "opacity-50 cursor-not-allowed" : ""}
             >
@@ -200,7 +206,7 @@ export default function CategoriasPage() {
   }
 
   // Calcular total de productos usando productoCount
-  const totalProductos = categorias.reduce((sum, cat) => sum + (cat.productoCount || cat._count?.productos || 0), 0)
+  const totalProductos = categorias.reduce((sum, cat) => sum + cat.productoCount, 0)
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -264,9 +270,9 @@ export default function CategoriasPage() {
                 <>
                   ¿Está seguro que desea eliminar la categoría &quot;{deleteDialog.categoria?.nombre}&quot;?
                   Esta acción no se puede deshacer.
-                  {(deleteDialog.categoria?.productoCount || deleteDialog.categoria?._count?.productos || 0) > 0 && (
+                  {deleteDialog.categoria?.productoCount && deleteDialog.categoria.productoCount > 0 && (
                     <p className="text-destructive mt-2">
-                      ⚠️ Esta categoría tiene {deleteDialog.categoria?.productoCount || deleteDialog.categoria?._count?.productos || 0} producto(s) asociado(s).
+                      ⚠️ Esta categoría tiene {deleteDialog.categoria.productoCount} producto(s) asociado(s).
                     </p>
                   )}
                 </>
@@ -281,7 +287,7 @@ export default function CategoriasPage() {
               <AlertDialogAction
                 onClick={handleDelete}
                 className="bg-destructive text-white hover:bg-destructive/90"
-                disabled={(deleteDialog.categoria?.productoCount || deleteDialog.categoria?._count?.productos || 0) > 0}
+                disabled={(deleteDialog.categoria?.productoCount ?? 0) > 0}
               >
                 Eliminar
               </AlertDialogAction>

@@ -120,3 +120,49 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .admin-shell .admin-sidebar {
+    background-color: #3D2314 !important;
+    color: #FFF8F0 !important;
+    border-color: #6B4E37 !important;
+    display: flex !important;
+  }
+
+  @media (max-width: 1023px) {
+    .admin-shell .admin-sidebar {
+      transform: translateX(-100%) !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    .admin-shell .admin-sidebar[data-open="true"] {
+      transform: translateX(0) !important;
+    }
+  }
+
+  .admin-shell .admin-sidebar .admin-nav-link {
+    color: #F3E5D3 !important;
+  }
+
+  .admin-shell .admin-sidebar .admin-nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .admin-shell .admin-sidebar .admin-nav-link[data-active="true"] {
+    background-color: #5A2F1E !important;
+    color: #FFF8F0 !important;
+  }
+
+  .admin-shell .admin-sidebar .admin-close-btn,
+  .admin-shell .admin-mobile-trigger {
+    color: #5A2F1E !important;
+  }
+
+  .admin-shell .admin-sidebar .admin-logout-btn {
+    color: #FFF8F0 !important;
+    border-color: #D4A574 !important;
+    background-color: transparent !important;
+  }
+}

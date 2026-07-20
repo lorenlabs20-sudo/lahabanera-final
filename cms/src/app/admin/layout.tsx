@@ -123,27 +123,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="h-screen flex overflow-hidden" style={{ backgroundColor: '#FFF8F0' }}>
+    <div className="admin-shell h-screen flex overflow-hidden" style={{ backgroundColor: '#FFF8F0' }}>
       {/* Overlay mobile */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar - Fijo sin scroll */}
       <aside
-        className={`
+        className={`admin-sidebar
           fixed lg:static inset-y-0 left-0 z-50 w-64
           transform transition-transform duration-300 ease-in-out
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           flex flex-col h-full overflow-hidden
+          border-r shadow-sm
         `}
-        style={{ backgroundColor: '#3D2314' }}
+        data-open={sidebarOpen}
+        style={{ backgroundColor: '#3D2314', borderColor: '#6B4E37' }}
       >
         {/* Logo - Fijo con imagen */}
-        <div className="flex-shrink-0 p-4 border-b" style={{ borderColor: '#5D4037' }}>
+        <div className="flex-shrink-0 p-4 border-b" style={{ borderColor: '#6B4E37' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {/* Logo con imagen */}
@@ -158,10 +160,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
               <div className="min-w-0">
                 <h1 className="font-bold text-sm truncate" style={{ color: '#FFF8F0' }}>La Habanera</h1>
-                <p className="text-xs truncate" style={{ color: '#D4A574' }}>CMS Admin</p>
+                <p className="text-xs truncate" style={{ color: '#E8C9A8' }}>CMS Admin</p>
               </div>
             </div>
-            <button className="lg:hidden flex-shrink-0" onClick={() => setSidebarOpen(false)} style={{ color: '#FFF8F0' }}>
+            <button
+              className="admin-close-btn lg:hidden flex-shrink-0 rounded-full p-1.5 transition-colors hover:bg-white/10"
+              onClick={() => setSidebarOpen(false)}
+              style={{ color: '#FFF8F0' }}
+            >
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -175,10 +181,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-3 px-3 py-2 rounded-md transition-colors"
+                className="admin-nav-link flex items-center gap-3 px-3 py-2 rounded-md transition-colors hover:bg-white/10"
+                data-active={isActive}
                 style={{
-                  backgroundColor: isActive ? '#D4A574' : 'transparent',
-                  color: isActive ? '#3D2314' : '#FFF8F0',
+                  backgroundColor: isActive ? '#5A2F1E' : 'transparent',
+                  color: isActive ? '#FFF8F0' : '#F3E5D3',
                 }}
                 onClick={() => setSidebarOpen(false)}
               >
@@ -190,11 +197,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* Logout - Fijo */}
-        <div className="flex-shrink-0 p-4 border-t" style={{ borderColor: '#5D4037' }}>
+        <div className="flex-shrink-0 p-4 border-t" style={{ borderColor: '#6B4E37' }}>
           <Button
             variant="outline"
-            className="w-full justify-start gap-2"
-            style={{ borderColor: '#5D4037', color: '#FFF8F0', backgroundColor: 'transparent' }}
+            className="admin-logout-btn w-full justify-start gap-2"
+            style={{ borderColor: '#D4A574', color: '#FFF8F0', backgroundColor: 'transparent' }}
             onClick={() => setLogoutDialogOpen(true)}
           >
             <LogOut className="h-4 w-4 flex-shrink-0" />
@@ -207,8 +214,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Header mobile - Fijo */}
         <header className="flex-shrink-0 h-14 flex items-center px-4 border-b lg:hidden" style={{ backgroundColor: '#FFF8F0', borderColor: '#E8E4D9' }}>
-          <button onClick={() => setSidebarOpen(true)} style={{ color: '#3D2314' }}>
-            <Menu className="h-6 w-6" />
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="admin-mobile-trigger p-1 transition-colors"
+            style={{ color: '#5A2F1E', backgroundColor: 'transparent', border: 'none' }}
+          >
+            <Menu className="h-5 w-5" />
           </button>
           {/* Logo pequeño en mobile header */}
           <div className="ml-4 flex items-center gap-2">

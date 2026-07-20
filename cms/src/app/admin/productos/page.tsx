@@ -32,9 +32,7 @@ import { useToast } from "@/hooks/use-toast"
 interface Categoria {
   id: string
   nombre: string
-  _count?: {
-    productos: number
-  }
+  productoCount: number
 }
 
 interface Producto {
@@ -60,8 +58,20 @@ export default function ProductosPage() {
   })
 
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        fetchProductos()
+        fetchCategorias()
+      }
+    }
+
     fetchProductos()
     fetchCategorias()
+    document.addEventListener("visibilitychange", handleVisibilityChange)
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange)
+    }
   }, [])
 
   const fetchProductos = async () => {
@@ -90,7 +100,11 @@ export default function ProductosPage() {
       const res = await fetch("/api/categorias?includeCount=true")
       if (res.ok) {
         const data = await res.json()
-        setCategorias(data.categorias)
+        const categoriasConContador = data.categorias.map((cat: any) => ({
+          ...cat,
+          productoCount: typeof cat.productoCount === "number" ? cat.productoCount : 0,
+        }))
+        setCategorias(categoriasConContador)
       }
     } catch (error) {
       console.error("Error fetching categorias:", error)
@@ -287,7 +301,7 @@ export default function ProductosPage() {
                   <SelectItem value="todas">Todas las categorías</SelectItem>
                   {categorias.map((cat) => (
                     <SelectItem key={cat.id} value={cat.id}>
-                      {cat.nombre} ({cat._count?.productos || 0})
+                      {cat.nombre} ({cat.productoCount})
                     </SelectItem>
                   ))}
                 </SelectContent>

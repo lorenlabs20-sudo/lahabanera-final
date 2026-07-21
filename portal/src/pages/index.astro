@@ -1,132 +1,133 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
+import PageHeroWithCarousel from "../components/PageHeroWithCarousel.astro"; // ← Cambiar import
 import { fetchCmsData } from "../lib/config";
-import PageHeroWithCarousel from "../components/PageHeroWithCarousel.astro";
 
 // Fetch all data from CMS
 const data = await fetchCmsData();
-const productos = data.productos?.slice(0, 4) || [];
-const imagenes = data.galeria?.slice(0, 8) || [];
+const productos = data.productos?.slice(0, 6) || [];
+const imagenes = data.galeria?.slice(0, 4) || [];
 const config = data.configuracion;
 
 // Obtener slides para el carrusel de fondo
 const slides = data.heroSlides || [];
 
 console.log(`[Index] Slides obtenidos: ${slides.length}`);
-if (slides.length > 0) {
-  console.log(`[Index] Primer slide: ${slides[0].url}`);
-}
 
 // Obtener valores de configuración
 const whatsapp = config?.whatsapp || "+5353972047";
 const whatsappClean = whatsapp?.replace(/[^0-9]/g, "") || "5353972047";
-
-// Estadísticas de la finca
-const stats = [
-  { number: "12+", label: "Años de Tradición" },
-  { number: "140", label: "Cabras en Rebaño" },
-  { number: "5", label: "Caballerías de Tierra" },
-  { number: "100%", label: "Productos Artesanales" },
-];
-
-// Experiencias de turismo rural
-const experiencias = [
-  {
-    title: "Recorrido por la Finca",
-    description: "Conozca nuestras instalaciones y el proceso de producción láctea.",
-    image: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800&q=80",
-  },
-  {
-    title: "Degustación de Productos",
-    description: "Pruebe nuestra variedad de quesos, yogures y dulces de leche.",
-    image: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=800&q=80",
-  },
-  {
-    title: "Ordeño de Cabras",
-    description: "Participe en el ordeño matutino y aprenda técnicas tradicionales.",
-    image: "https://images.unsplash.com/photo-1524024973431-2ad916746881?w=800&q=80",
-  },
-  {
-    title: "Almuerzo Criollo",
-    description: "Disfrute de comida típica cubana preparada con productos frescos.",
-    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80",
-  },
-];
 ---
 
 <MainLayout title="Inicio" configuracion={config}>
-  
-  <!-- Hero Section con Carrusel Dinámico -->
-  <PageHeroWithCarousel 
-    slides={slides} 
+  <!-- Hero Section con carrusel de fondo -->
+  <PageHeroWithCarousel
+    slides={slides}
     title="Finca Caprina La Habanera"
-    subtitle="Productos lácteos artesanales de alta calidad en el corazón de Mayabeque, Cuba."
+    subtitle="Productos lácteos artesanales de alta calidad en el corazón de Mayabeque, Cuba. Más de 12 años de tradición familiar."
     height="full"
-    primaryCta={{ text: "Ver Productos", href: "/productos" }}
-    secondaryCta={{ text: "Contáctenos", href: "/contacto" }}
+    badge="Bienvenidos"
+    showScrollIndicator={true}
+    primaryCta={{
+      text: "Ver Productos",
+      href: "/productos",
+    }}
+    secondaryCta={{
+      text: "Contáctenos",
+      href: "/contacto",
+    }}
   />
 
-  <!-- Historia Section con Estadísticas -->
-  <section id="historia" class="section historia animate-on-scroll">
+  <!-- Historia Section -->
+  <section class="section historia">
     <div class="container">
-      <h2 class="section-title">Nuestra Historia</h2>
-      <p class="section-subtitle">Conoce nuestro legado familiar</p>
-      <div class="historia-content">
-        <div class="historia-text">
-          <p>
-            Crecí junto a mi abuelo en Guanabacoa, aprendiendo el amor por las
-            cabras y su importancia nutricional. Hoy, en <strong>La Habanera</strong>,
-            continúo ese legado con un rebaño de 140 cabras, manejadas con
-            técnicas semi-intensivas y nombradas individualmente para
-            identificación y manejo afectivo.
-          </p>
-          <p>
-            Con más de <strong>12 años de tradición</strong>, nuestra finca
-            familiar de 5 caballerías se dedica a la producción de leche de
-            cabra y derivados, combinando la tradición familiar con la
-            innovación agroecológica.
-          </p>
-        </div>
-        <div class="historia-cards">
-          <div class="mision-card">
-            <h3>Misión</h3>
-            <p>
-              Ofrecer productos lácteos caprinos nutritivos y de alta calidad,
-              promoviendo el bienestar animal y el desarrollo comunitario.
-            </p>
-          </div>
-          <div class="vision-card">
-            <h3>Visión</h3>
-            <p>
-              Obtener reconocimiento como productora sostenible de leche de
-              cabra en el país combinando tradición familiar con innovación
-              agroecológica.
-            </p>
-          </div>
-        </div>
+          <div class="historia-header">
+        <h2 class="section-title">Nuestra Historia</h2>
+        <p class="section-subtitle">Más de 12 años de tradición familiar en productos lácteos artesanales</p>
       </div>
-      
-      <!-- Estadísticas -->
-      <div class="stats-grid" id="stats-section">
-        {stats.map((stat) => (
-          <div class="stat-card">
-            <span class="stat-number">{stat.number}</span>
-            <span class="stat-label">{stat.label}</span>
+
+      <div class="historia-grid">
+        <div class="historia-image-wrapper">
+          <div class="historia-image-stack">
+            <img
+              src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800&q=80"
+              alt="Finca La Habanera - Tradición familiar"
+              class="historia-main-image"
+              loading="lazy"
+            />
+            <div class="historia-experience-badge">
+              <span class="experience-number">12+</span>
+              <span class="experience-text">Años de<br/>Experiencia</span>
+            </div>
           </div>
-        ))}
+        </div>
+
+        <div class="historia-content">
+          <div class="historia-text">
+            <p class="highlight-first">
+              Crecí junto a mi abuelo en Guanabacoa, aprendiendo el amor por las
+              cabras y su importancia nutricional. Hoy, en <strong
+                >La Habanera</strong
+              >, continúo ese legado con un rebaño de 140 cabras, manejadas con
+              técnicas semi-intensivas y nombradas individualmente para
+              identificación y manejo afectivo.
+            </p>
+            <p>
+              Con más de <strong>12 años de tradición</strong>, nuestra finca
+              familiar de 5 caballerías se dedica a la producción de leche de
+              cabra y derivados, combinando la tradición familiar con la
+              innovación agroecológica.
+            </p>
+          </div>
+
+          <div class="historia-cards">
+            <div class="mision-card">
+              <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                  <path d="M5 3v4"/>
+                  <path d="M9 3v4"/>
+                  <path d="M3 5h4"/>
+                  <path d="M3 9h4"/>
+                </svg>
+              </div>
+              <h3>Misión</h3>
+              <p>
+                Ofrecer productos lácteos caprinos nutritivos y de alta calidad,
+                promoviendo el bienestar animal y el desarrollo comunitario.
+              </p>
+            </div>
+            <div class="vision-card">
+              <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </div>
+              <h3>Visión</h3>
+              <p>
+                Obtener reconocimiento como productora sostenible de leche de
+                cabra en el país combinando tradición familiar con innovación
+                agroecológica.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Productos Destacados - 4 Tarjetas -->
-  <section id="productos" class="section productos-section animate-on-scroll">
+  <!-- Productos Destacados -->
+  <section class="section productos-section">
     <div class="container">
       <h2 class="section-title">Nuestros Productos</h2>
-      <p class="section-subtitle">Descubra nuestra variedad de productos caprinos de alta calidad</p>
+      <p class="section-subtitle">
+        Descubra nuestra variedad de productos caprinos de alta calidad
+      </p>
 
       {
         productos.length > 0 ? (
-          <div class="grid grid-4">
+          <div class="grid grid-3">
             {productos.map((producto: any) => (
               <article class="card producto-card">
                 <img
@@ -169,35 +170,9 @@ const experiencias = [
             ))}
           </div>
         ) : (
-          <div class="grid grid-4">
-            <!-- 4 tarjetas placeholder si no hay productos -->
-            {[1, 2, 3, 4].map((i) => (
-              <article class="card producto-card">
-                <img
-                  src={`https://images.unsplash.com/photo-${i === 1 ? '1486297678162-eb2a19b0a32d' : i === 2 ? '1524024973431-2ad916746881' : i === 3 ? '1555939594-58d7cb561ad1' : '1500595046743-cd271d694d30'}?w=800&q=80`}
-                  alt="Producto artesanal"
-                  class="card-image"
-                  loading="lazy"
-                />
-                <div class="card-content">
-                  <span class="badge badge-primary">Producto</span>
-                  <h3 class="card-title">Producto Artesanal {i}</h3>
-                  <p class="card-text">Delicioso producto elaborado con leche de cabra fresca.</p>
-                  <a
-                    href={`https://wa.me/${whatsappClean}?text=${encodeURIComponent("Hola, estoy interesado/a en conocer más sobre sus productos.")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-accent btn-sm"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                    </svg>
-                    Consultar
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
+          <p class="no-products">
+            No hay productos disponibles en este momento.
+          </p>
         )
       }
 
@@ -207,273 +182,401 @@ const experiencias = [
     </div>
   </section>
 
-  <!-- Galería de Imágenes con Grid Responsive -->
-  <section id="galeria" class="section galeria-section animate-on-scroll">
+  <!-- Turismo Rural -->
+  <section class="section turismo-section">
     <div class="container">
-      <h2 class="section-title">Galería</h2>
-      <p class="section-subtitle">Momentos especiales en La Habanera</p>
-      
-      <div class="gallery-grid">
-        {imagenes.length > 0 ? (
-          imagenes.slice(0, 8).map((imagen: any) => (
-            <div class="gallery-item">
-              <img
-                src={imagen.url || "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800&q=80"}
-                alt={imagen.descripcion || "Galería La Habanera"}
-                loading="lazy"
-              />
-            </div>
-          ))
-        ) : (
-          // Placeholder images if gallery is empty
-          [1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <div class="gallery-item">
-              <img
-                src={`https://images.unsplash.com/photo-${['1500595046743-cd271d694d30', '1524024973431-2ad916746881', '1555939594-58d7cb561ad1', '1486297678162-eb2a19b0a32d', '1500595046743-cd271d694d30', '1524024973431-2ad916746881', '1555939594-58d7cb561ad1', '1486297678162-eb2a19b0a32d'][i-1]}?w=800&q=80`}
-                alt={`Galería imagen ${i}`}
-                loading="lazy"
-              />
-            </div>
-          ))
-        )}
-      </div>
-      
-      <div class="productos-cta">
-        <a href="/galeria" class="btn btn-primary">Ver galería completa</a>
+      <div class="turismo-content">
+        <div class="turismo-info">
+          <h2 class="section-title" style="text-align: left;">Turismo Rural</h2>
+          <p>
+            Disfrute de una experiencia única en nuestra finca. Conozca el
+            proceso de elaboración de nuestros productos lácteos, interactúe con
+            nuestras cabras y disfrute de un día en el campo cubano.
+          </p>
+          <ul class="turismo-list">
+            <li>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              Recorrido por la finca
+            </li>
+            <li>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              Degustación de productos
+            </li>
+            <li>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              Ordeño de cabras
+            </li>
+            <li>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              Almuerzo criollo
+            </li>
+          </ul>
+          <a href="/turismo" class="btn btn-primary">Reservar Visita</a>
+        </div>
+        <div class="turismo-image">
+          <img
+            src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800&q=80"
+            alt="Turismo rural en La Habanera"
+            loading="lazy"
+          />
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Turismo Rural con 4 Experiencias -->
-  <section id="turismo" class="section turismo-section animate-on-scroll">
-    <div class="container">
-      <h2 class="section-title">Turismo Rural</h2>
-      <p class="section-subtitle">Viva una experiencia única en el campo cubano</p>
-      
-      <div class="experiencias-grid">
-        {experiencias.map((exp) => (
-          <div class="experiencia-card">
-            <img
-              src={exp.image}
-              alt={exp.title}
-              class="experiencia-image"
-              loading="lazy"
-            />
-            <div class="experiencia-content">
-              <h3 class="experiencia-title">{exp.title}</h3>
-              <p class="experiencia-description">{exp.description}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-      
-      <div class="productos-cta">
-        <a href="/turismo" class="btn btn-primary">Reservar Visita</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Formulario de Contacto con Validación -->
-  <section id="contacto" class="section contacto-section animate-on-scroll">
+  <!-- Contacto Rápido -->
+  <section class="section contacto-section">
     <div class="container">
       <h2 class="section-title">Contáctenos</h2>
       <p class="section-subtitle">Estamos para servirle</p>
 
-      <div class="contacto-form-container">
-        <form id="contact-form" class="contact-form" novalidate>
-          <div class="form-group">
-            <label for="nombre" class="form-label">Nombre Completo</label>
-            <input
-              type="text"
-              id="nombre"
-              name="nombre"
-              class="form-input"
-              placeholder="Su nombre"
-              required
-            />
-            <span class="form-error-message">Por favor ingrese su nombre</span>
-          </div>
-          
-          <div class="form-group">
-            <label for="email" class="form-label">Correo Electrónico</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              class="form-input"
-              placeholder="su@email.com"
-              required
-            />
-            <span class="form-error-message">Por favor ingrese un correo válido</span>
-          </div>
-          
-          <div class="form-group">
-            <label for="telefono" class="form-label">Teléfono</label>
-            <input
-              type="tel"
-              id="telefono"
-              name="telefono"
-              class="form-input"
-              placeholder="+53 5 3972047"
-            />
-          </div>
-          
-          <div class="form-group">
-            <label for="mensaje" class="form-label">Mensaje</label>
-            <textarea
-              id="mensaje"
-              name="mensaje"
-              class="form-textarea"
-              placeholder="Escriba su mensaje aquí..."
-              required
-              rows="5"
-            ></textarea>
-            <span class="form-error-message">Por favor ingrese su mensaje</span>
-          </div>
-          
-          <button type="submit" class="btn btn-primary" style="width: 100%;">
-            Enviar Mensaje
-          </button>
-        </form>
-        
-        <div class="contacto-grid" style="margin-top: 2rem;">
-          <a
-            href={`tel:${config?.telefono?.replace(/\s/g, "") || "+5353972047"}`}
-            class="contacto-card"
+      <div class="contacto-grid">
+        <a
+          href={`tel:${config?.telefono?.replace(/\s/g, "") || "+5353972047"}`}
+          class="contacto-card"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-              ></path>
-            </svg>
-            <span>Llamar</span>
-            <small>{config?.telefono || "+53 5 3972047"}</small>
-          </a>
+            <path
+              d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+            ></path>
+          </svg>
+          <span>Llamar</span>
+          <small>{config?.telefono || "+53 5 3972047"}</small>
+        </a>
 
-          <a
-            href={`mailto:${config?.email || "lahaban3ra@gmail.com"}`}
-            class="contacto-card"
+        <a
+          href={`mailto:${config?.email || "lahaban3ra@gmail.com"}`}
+          class="contacto-card"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect width="20" height="16" x="2" y="4" rx="2"></rect>
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-            </svg>
-            <span>Email</span>
-            <small>{config?.email || "lahaban3ra@gmail.com"}</small>
-          </a>
+            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span>Email</span>
+          <small>{config?.email || "lahaban3ra@gmail.com"}</small>
+        </a>
 
-          <a
-            href={`https://wa.me/${whatsappClean}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="contacto-card"
+        <a
+          href={`https://wa.me/${whatsappClean}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contacto-card"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="currentColor"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path
-                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
-              ></path>
-            </svg>
-            <span>WhatsApp</span>
-            <small>Enviar mensaje</small>
-          </a>
+            <path
+              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+            ></path>
+          </svg>
+          <span>WhatsApp</span>
+          <small>Enviar mensaje</small>
+        </a>
 
-          <a href="/turismo" class="contacto-card">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            <span>Ubicación</span>
-            <small>Mayabeque, Cuba</small>
-          </a>
-        </div>
+        <a href="/contacto" class="contacto-card">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>Ubicación</span>
+          <small>Mayabeque, Cuba</small>
+        </a>
       </div>
     </div>
   </section>
 </MainLayout>
 
 <style>
-  /* Historia */
+  /* Historia Section */
   .historia {
     background-color: var(--color-leche);
+    padding: 3rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .historia-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  .historia-content {
+  .historia-header .badge-accent {
+    display: none;
+  }
+
+  .historia-header .section-title {
+    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--color-chocolate), var(--color-cafe));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .historia-header .section-subtitle {
+    font-size: 0.95rem;
+    color: var(--color-cafe);
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .historia-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 2rem;
+    align-items: center;
+  }
+  
+  @media (min-width: 1024px) {
+    .historia-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
   }
 
-  @media (min-width: 768px) {
-    .historia-content {
-      grid-template-columns: 1fr 1fr;
-    }
+  /* Image Stack with Badge */
+  .historia-image-wrapper {
+    position: relative;
+  }
+
+  .historia-image-stack {
+    position: relative;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(61, 35, 20, 0.15);
+  }
+
+  .historia-main-image {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .historia-image-stack:hover .historia-main-image {
+    transform: scale(1.05);
+  }
+
+  .historia-experience-badge {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .experience-number {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--color-verde), var(--color-mantequilla));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .experience-text {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--color-chocolate);
+    font-weight: 600;
+    margin-top: 0.25rem;
+    line-height: 1.3;
+  }
+
+  /* Content Area */
+  .historia-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
   }
 
   .historia-text p {
     margin-bottom: 1rem;
     color: var(--color-cafe);
+    line-height: 1.7;
+    font-size: 0.9875rem;
   }
 
+  .historia-text p.highlight-first {
+    position: relative;
+    padding-left: 1.5rem;
+    border-left: 4px solid var(--color-verde);
+  }
+
+  .historia-text strong {
+    color: var(--color-chocolate);
+    font-weight: 700;
+  }
+
+  /* Cards with Icons */
   .historia-cards {
     display: grid;
-    gap: 1rem;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .historia-cards {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
   .mision-card,
   .vision-card {
-    padding: 1.5rem;
+    padding: 1.25rem;
     border-radius: 1rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mision-card:hover,
+  .vision-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
   }
 
   .mision-card {
-    background-color: var(--color-mantequilla);
+    background: linear-gradient(135deg, var(--color-mantequilla), #fff);
+    border: 1px solid rgba(212, 175, 55, 0.2);
   }
 
   .vision-card {
-    background-color: var(--color-verde);
+    background: linear-gradient(135deg, var(--color-verde), #2d7a4f);
     color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .mision-card .card-icon {
+    background: rgba(212, 175, 55, 0.15);
+  }
+
+  .mision-card .card-icon svg {
+    stroke: var(--color-chocolate);
+  }
+
+  .vision-card .card-icon svg {
+    stroke: white;
   }
 
   .mision-card h3,
   .vision-card h3 {
     font-size: 1.1rem;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 0.5rem;
   }
 
@@ -481,13 +584,24 @@ const experiencias = [
     color: var(--color-chocolate);
   }
 
+  .vision-card h3 {
+    color: white;
+  }
+
   .mision-card p {
     color: var(--color-cafe);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .vision-card p {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
 
   /* Productos */
-  .productos-section {
+    .productos-section {
     background-color: var(--color-crema);
   }
 
@@ -499,12 +613,12 @@ const experiencias = [
   .producto-card .card-content {
     display: flex;
     flex-direction: column;
-    flex: 1;
+    flex: 10;
   }
 
   .producto-card .badge {
     width: fit-content;
-    margin-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
   }
 
   .producto-card .btn {
@@ -519,41 +633,65 @@ const experiencias = [
 
   .productos-cta {
     text-align: center;
-    margin-top: 2rem;
+    margin-top: 2.5rem;
   }
 
-  /* Galería */
-  .galeria-section {
-    background-color: var(--color-queso);
+  .no-products {
+    text-align: center;
+    color: var(--color-tierra);
+    padding: 2rem;
   }
 
   /* Turismo */
   .turismo-section {
-    background-color: var(--color-crema);
+    background-color: var(--color-queso);
+  }
+
+  .turismo-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .turismo-content {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .turismo-info p {
+    color: var(--color-cafe);
+    margin-bottom: 1.5rem;
+  }
+
+  .turismo-list {
+    list-style: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .turismo-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    color: var(--color-chocolate);
+  }
+
+  .turismo-list svg {
+    color: var(--color-verde);
+  }
+
+  .turismo-image img {
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(61, 35, 20, 0.2);
   }
 
   /* Contacto */
   .contacto-section {
-    background-color: var(--color-leche);
-  }
-
-  .contacto-form-container {
-    max-width: 600px;
-    margin: 0 auto;
-  }
-
-  .contact-form {
-    background: white;
-    padding: 2rem;
-    border-radius: 1rem;
-    box-shadow: 0 4px 15px rgba(61, 35, 20, 0.1);
-    margin-bottom: 2rem;
-  }
-
-  @media (min-width: 768px) {
-    .contact-form {
-      padding: 2.5rem;
-    }
+    background-color: var(--color-crema);
   }
 
   .contacto-grid {
@@ -604,131 +742,3 @@ const experiencias = [
     text-align: center;
   }
 </style>
-
-<script>
-  // IntersectionObserver for scroll animations
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.1
-  };
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
-    });
-  }, observerOptions);
-
-  document.querySelectorAll('.animate-on-scroll').forEach(el => {
-    observer.observe(el);
-  });
-
-  // Form validation in real-time
-  const contactForm = document.getElementById('contact-form');
-  
-  if (contactForm) {
-    const emailInput = document.getElementById('email') as HTMLInputElement;
-    const nombreInput = document.getElementById('nombre') as HTMLInputElement;
-    const mensajeTextarea = document.getElementById('mensaje') as HTMLTextAreaElement;
-    
-    // Email validation regex
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    
-    // Real-time validation for email
-    emailInput?.addEventListener('input', () => {
-      const parent = emailInput.closest('.form-group');
-      if (!emailRegex.test(emailInput.value) && emailInput.value !== '') {
-        parent?.classList.add('error');
-        parent?.classList.remove('success');
-      } else if (emailRegex.test(emailInput.value)) {
-        parent?.classList.remove('error');
-        parent?.classList.add('success');
-      } else {
-        parent?.classList.remove('error', 'success');
-      }
-    });
-    
-    // Real-time validation for nombre
-    nombreInput?.addEventListener('input', () => {
-      const parent = nombreInput.closest('.form-group');
-      if (nombreInput.value.trim() === '') {
-        parent?.classList.add('error');
-        parent?.classList.remove('success');
-      } else if (nombreInput.value.trim().length >= 2) {
-        parent?.classList.remove('error');
-        parent?.classList.add('success');
-      } else {
-        parent?.classList.remove('error', 'success');
-      }
-    });
-    
-    // Real-time validation for mensaje
-    mensajeTextarea?.addEventListener('input', () => {
-      const parent = mensajeTextarea.closest('.form-group');
-      if (mensajeTextarea.value.trim() === '') {
-        parent?.classList.add('error');
-        parent?.classList.remove('success');
-      } else if (mensajeTextarea.value.trim().length >= 10) {
-        parent?.classList.remove('error');
-        parent?.classList.add('success');
-      } else {
-        parent?.classList.remove('error', 'success');
-      }
-    });
-    
-    // Form submission
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      
-      let isValid = true;
-      
-      // Validate nombre
-      if (nombreInput?.value.trim() === '') {
-        nombreInput.closest('.form-group')?.classList.add('error');
-        isValid = false;
-      }
-      
-      // Validate email
-      if (!emailRegex.test(emailInput?.value || '')) {
-        emailInput?.closest('.form-group')?.classList.add('error');
-        isValid = false;
-      }
-      
-      // Validate mensaje
-      if (mensajeTextarea?.value.trim() === '') {
-        mensajeTextarea.closest('.form-group')?.classList.add('error');
-        isValid = false;
-      }
-      
-      if (isValid) {
-        // Show success message (in production, this would send to server)
-        alert('¡Gracias por su mensaje! Nos pondremos en contacto pronto.');
-        contactForm.reset();
-        
-        // Remove success classes
-        document.querySelectorAll('.form-group.success').forEach(el => {
-          el.classList.remove('success');
-        });
-      }
-    });
-  }
-
-  // Smooth scroll for anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-      const href = this.getAttribute('href');
-      if (href && href !== '#') {
-        e.preventDefault();
-        const target = document.querySelector(href);
-        if (target) {
-          target.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-          });
-        }
-      }
-    });
-  });
-</script>

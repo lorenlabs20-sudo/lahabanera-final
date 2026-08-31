@@ -7,10 +7,13 @@ import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-// Solo las credenciales del admin vienen de variables de entorno
-// El resto sigue igual como estaba
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@lahabanera.com';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Habanera2025!';
+// Las credenciales del admin deben venir del .env del proyecto.
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  throw new Error('Faltan ADMIN_EMAIL o ADMIN_PASSWORD en el archivo .env del CMS');
+}
 
 async function main() {
   console.log('🌱 Iniciando seed de la base de datos...\n');
@@ -25,7 +28,7 @@ async function main() {
   await prisma.imagen.deleteMany();
   await prisma.categoria.deleteMany();
   await prisma.configuracion.deleteMany();
-  await prisma.user.deleteMany();
+  await prisma.usuario.deleteMany();
   console.log('   ✓ Datos eliminados\n');
 
   // ===========================================
@@ -33,8 +36,8 @@ async function main() {
   // ===========================================
   console.log('👤 Creando usuario administrador...');
   const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 12);
-  
-  const admin = await prisma.user.create({
+
+  const admin = await prisma.usuario.create({
     data: {
       email: ADMIN_EMAIL,
       password: hashedPassword,

@@ -810,9 +810,9 @@ const config = data.configuracion;
       };
 
       const apiBase = import.meta.env.PUBLIC_CMS_API_URL?.trim();
-      const requestUrl = apiBase && !apiBase.startsWith('/')
-        ? `${apiBase}/api/mensajes`
-        : '/api/mensajes';
+      const requestUrl = import.meta.env.DEV
+        ? '/api/mensajes'
+        : (apiBase && !apiBase.startsWith('/') ? `${apiBase}/api/mensajes` : '/api/mensajes');
 
       try {
         // Mostrar estado de envío
@@ -825,9 +825,10 @@ const config = data.configuracion;
           submitButton.disabled = true;
         }
 
+        console.log('Contact form request URL:', requestUrl);
+
         const response = await fetch(requestUrl, {
           method: "POST",
-          mode: "cors",
           headers: {
             "Content-Type": "application/json",
           },
@@ -844,11 +845,18 @@ const config = data.configuracion;
           if (form) form.style.display = "none";
           if (successDiv) successDiv.style.display = "block";
         } else {
-          const errorData = await response.text();
-          console.error("Error en el envío:", errorData);
-          window.toast?.error(
-            "Error al enviar el mensaje. Por favor, intente de nuevo.",
-          );
+          const errorText = await response.text();
+          let errorMessage = "Error al enviar el mensaje. Por favor, intente de nuevo.";
+
+          try {
+            const parsed = JSON.parse(errorText);
+            if (parsed?.error) errorMessage = parsed.error;
+          } catch {
+            // Si no es JSON, dejamos el mensaje por defecto.
+          }
+
+          console.error("Error en el envío:", errorText);
+          window.toast?.error(errorMessage);
 
           // Restaurar botón
           const submitButton = form.querySelector(

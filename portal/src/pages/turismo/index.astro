@@ -580,9 +580,9 @@ import Toast from '../../components/Toast.astro';
       console.log('============================');
       
       const apiBase = import.meta.env.PUBLIC_CMS_API_URL?.trim();
-      const requestUrl = apiBase && !apiBase.startsWith('/')
-        ? `${apiBase}/api/reservas`
-        : '/api/reservas';
+      const requestUrl = import.meta.env.DEV
+        ? '/api/reservas'
+        : (apiBase && !apiBase.startsWith('/') ? `${apiBase}/api/reservas` : '/api/reservas');
       
       try {
         // Mostrar estado de envío
@@ -597,7 +597,6 @@ import Toast from '../../components/Toast.astro';
         
         const response = await fetch(requestUrl, {
           method: 'POST',
-          mode: 'cors',
           headers: {
             'Content-Type': 'application/json'
           },
@@ -618,9 +617,18 @@ import Toast from '../../components/Toast.astro';
           if (form) form.style.display = 'none';
           if (successDiv) successDiv.style.display = 'block';
         } else {
-          const errorData = await response.text();
-          console.error('Error en el envío:', errorData);
-          window.toast?.error('Error al enviar la solicitud. Por favor, intente de nuevo.');
+          const errorText = await response.text();
+          let errorMessage = 'Error al enviar la solicitud. Por favor, intente de nuevo.';
+
+          try {
+            const parsed = JSON.parse(errorText);
+            if (parsed?.error) errorMessage = parsed.error;
+          } catch {
+            // Si no es JSON, dejamos el mensaje por defecto.
+          }
+
+          console.error('Error en el envío:', errorText);
+          window.toast?.error(errorMessage);
           
           // Restaurar botón
           const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;

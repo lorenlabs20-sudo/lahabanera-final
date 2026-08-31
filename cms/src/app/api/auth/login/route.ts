@@ -42,35 +42,36 @@ export async function POST(request: Request) {
        return NextResponse.json({ error: 'Error de configuración del servidor' }, { status: 500 });
     }
 
-    // Buscar usuario
-    const user = await db.user.findUnique({
+    // Buscar usuario según el modelo Prisma real: Usuario
+    const usuario = await db.usuario.findUnique({
       where: { email: email.toLowerCase() },
-      select: { id: true, email: true, nombre: true, role: true, password: true }
+      select: { id: true, email: true, nombre: true, rol: true, password: true }
     });
 
-    if (!user) {
+    if (!usuario) {
       return NextResponse.json({ error: 'Credenciales incorrectas' }, { status: 401 });
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = await bcrypt.compare(password, usuario.password);
 
     if (!isPasswordValid) {
       return NextResponse.json({ error: 'Credenciales incorrectas' }, { status: 401 });
     }
 
-    // 3. AHORA SÍ: TypeScript sabe que JWT_SECRET es un string aquí gracias al 'if' de arriba
+    // 3. JWT con propiedades reales del modelo Usuario
     const token = jwt.sign(
-      { userId: user.id, email: user.email, role: user.role }, // Ojo: era 'rol', debe ser 'role' si así está en la DB
-      JWT_SECRET, 
+      { userId: usuario.id, email: usuario.email, role: usuario.rol },
+      JWT_SECRET,
       { expiresIn: '4h' }
     );
 
     const response = NextResponse.json({
       success: true,
       user: {
-        email: user.email,
-        nombre: user.nombre,
-        role: user.role,
+        email: usuario.email,
+        nombre: usuario.nombre,
+        rol: usuario.rol,
+        role: usuario.rol,
       },
     });
 
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
       maxAge: 60 * 60 * 4,
     });
 
-    console.log(`Login exitoso: ${user.email}`);
+    console.log(`Login exitoso: ${usuario.email}`);
     return response;
 
   } catch (error) {

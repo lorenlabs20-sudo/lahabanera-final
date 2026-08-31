@@ -92,3 +92,7 @@ portal/src/env.d.ts
 # porque ignoraba TODOS los archivos JS del proyecto, incluidos los del código fuente.
 # La hemos eliminado. Solo ignoramos los mapas de origen si se desea:
 *.map
+
+cms/db/*.db
+cms/db/*.sqlite
+cms/db/*.sqlite3

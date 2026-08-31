@@ -1,6 +1,5 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import PageHero from '../../components/PageHero.astro';
 import { fetchCmsData } from '../../lib/config';
 
 // Fetch all data from CMS in one request
@@ -9,14 +8,24 @@ const imagenes = data.galeria || [];
 ---
 
 <MainLayout title="Galeria" description="Galeria de imagenes de Finca La Habanera - Nuestra finca, cabras y productos">
-  <!-- Hero -->
-  <PageHero 
-    title="Galeria"
-    subtitle="Conozca nuestra finca, nuestras cabras y nuestro proceso productivo a traves de nuestras imagenes"
-    backgroundImage="https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=1920&q=80"
-    height="medium"
-    badge="Nuestra Finca"
-  />
+  <section class="galeria-hero">
+    <div class="container galeria-hero__inner">
+      <div class="galeria-hero__content">
+        <h1 class="galeria-hero__title">Un vistazo a nuestra finca y a nuestra tradición</h1>
+        <p class="galeria-hero__text">
+          Aquí encontrarás momentos reales de nuestra finca, desde la vida de nuestras cabras
+          hasta la elaboración artesanal de nuestros productos, en un entorno natural, cálido y lleno de autenticidad.
+        </p>
+      </div>
+
+      <div class="galeria-hero__media">
+        <img
+          src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse1.mm.bing.net%2Fth%2Fid%2FOIP.2fO0d_N58Zw8KR6IMShdBQHaEK%3Fr%3D0%26pid%3DApi&f=1&ipt=6897334728790fc8959bdab3e3e052ba7d955307ced6cb52f4c7d13352e7a516&ipo=images"
+          alt="Cabra siendo ordeñada en la finca"
+        />
+      </div>
+    </div>
+  </section>
   
   <section class="section galeria-page">
     <div class="container">
@@ -72,6 +81,71 @@ const imagenes = data.galeria || [];
 </MainLayout>
 
 <style>
+  .galeria-hero {
+    background: #F5F0E8;
+    padding: 120px 40px 60px;
+  }
+
+  .galeria-hero__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .galeria-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .galeria-hero__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.5rem, 4vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: #3E2723;
+    margin: 0 0 1rem;
+    max-width: 540px;
+  }
+
+  .galeria-hero__text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #6D4C41;
+    max-width: 420px;
+    margin: 0;
+  }
+
+  .galeria-hero__media img {
+    display: block;
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 16px 30px rgba(61, 35, 20, 0.12);
+  }
+
+  @media (max-width: 900px) {
+    .galeria-hero {
+      padding: 100px 20px 40px;
+    }
+
+    .galeria-hero__inner {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .galeria-hero__media {
+      order: -1;
+    }
+
+    .galeria-hero__title,
+    .galeria-hero__text {
+      max-width: 100%;
+    }
+  }
+
   .galeria-page {
     background-color: var(--color-crema);
   }

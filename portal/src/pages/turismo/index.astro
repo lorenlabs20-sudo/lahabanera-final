@@ -1,23 +1,29 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import PageHero from '../../components/PageHero.astro';
 import Toast from '../../components/Toast.astro';
 ---
 
 <MainLayout title="Turismo Rural" description="Reserve su visita a Finca La Habanera - Turismo rural, degustacion de productos y experiencia caprina">
   <Toast />
-  <!-- Hero -->
-  <PageHero 
-    title="Turismo Rural"
-    subtitle="Viva una experiencia unica en nuestra finca caprina. Conozca el proceso de elaboracion de nuestros productos, interactue con nuestras cabras y disfrute del campo cubano."
-    backgroundImage="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=1920&q=80"
-    height="medium"
-    badge="Experiencia Unica"
-    primaryCta={{
-      text: "Reservar Visita",
-      href: "#reserva-form"
-    }}
-  />
+
+  <section class="turismo-hero">
+    <div class="container turismo-hero__inner">
+      <div class="turismo-hero__content">
+        <h1 class="turismo-hero__title">Viva una experiencia única en nuestra finca caprina</h1>
+        <p class="turismo-hero__text">
+          Conozca el proceso de elaboración de nuestros productos, interactúe con nuestras cabras
+          y disfrute del campo cubano en una visita auténtica, cercana y llena de tradición.
+        </p>
+      </div>
+
+      <div class="turismo-hero__media">
+        <img
+          src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=1200&q=80"
+          alt="Turismo rural en la finca con cabras"
+        />
+      </div>
+    </div>
+  </section>
   
   <section class="section turismo-page">
     <div class="container">
@@ -142,6 +148,71 @@ import Toast from '../../components/Toast.astro';
 </MainLayout>
 
 <style>
+  .turismo-hero {
+    background: #F5F0E8;
+    padding: 120px 40px 60px;
+  }
+
+  .turismo-hero__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .turismo-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .turismo-hero__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.5rem, 4vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: #3E2723;
+    margin: 0 0 1rem;
+    max-width: 540px;
+  }
+
+  .turismo-hero__text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #6D4C41;
+    max-width: 420px;
+    margin: 0;
+  }
+
+  .turismo-hero__media img {
+    display: block;
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 16px 30px rgba(61, 35, 20, 0.12);
+  }
+
+  @media (max-width: 900px) {
+    .turismo-hero {
+      padding: 100px 20px 40px;
+    }
+
+    .turismo-hero__inner {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .turismo-hero__media {
+      order: -1;
+    }
+
+    .turismo-hero__title,
+    .turismo-hero__text {
+      max-width: 100%;
+    }
+  }
+
   .turismo-page {
     background-color: var(--color-crema);
   }
@@ -201,38 +272,106 @@ import Toast from '../../components/Toast.astro';
   }
   
   .reserva-form-container {
-    background-color: white;
-    padding: 2rem;
-    border-radius: 1rem;
-    box-shadow: 0 4px 20px rgba(61, 35, 20, 0.1);
+    background-color: #fff;
+    padding: 2.25rem 1.75rem;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(61, 35, 20, 0.08);
   }
   
   .reserva-form-container h2 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--color-chocolate);
-    margin-bottom: 1.5rem;
+    font-size: clamp(1.6rem, 2.1vw, 1.8rem);
+    font-weight: 700;
+    color: #2C1810;
+    margin: 0 0 2.5rem;
+  }
+  
+  .reserva-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
   }
   
   .form-row {
-    margin-bottom: 1rem;
+    margin: 0;
   }
   
   .form-row.two-cols {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 1.25rem;
   }
   
   @media (min-width: 640px) {
     .form-row.two-cols {
       grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
     }
   }
-  
-  .btn-full {
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    gap: 0.5rem;
+  }
+
+  .form-label {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    font-weight: 500;
+    color: #5C3A21;
+    letter-spacing: 0.01em;
+  }
+
+  .form-input,
+  .form-textarea {
     width: 100%;
-    margin-top: 0.5rem;
+    border: 1px solid #D4C5B5;
+    border-radius: 10px;
+    background-color: #fff;
+    color: #2C1810;
+    font-size: 0.95rem;
+    padding: 0.8rem 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .form-input {
+    min-height: 46px;
+  }
+
+  .form-textarea {
+    min-height: 100px;
+    height: 100px;
+    resize: vertical;
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder {
+    color: #999;
+    font-size: 0.875rem;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    outline: none;
+    border-color: #2C1810;
+    box-shadow: 0 0 0 3px rgba(44, 24, 16, 0.06);
+  }
+
+  .btn-full {
+    width: auto;
+    max-width: 220px;
+    margin: 0.25rem auto 0;
+    padding: 0.9rem 1.75rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  .btn-full:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    filter: brightness(0.98);
   }
   
   .success-message {
@@ -259,7 +398,7 @@ import Toast from '../../components/Toast.astro';
   .error-message {
     color: #dc2626;
     font-size: 0.75rem;
-    margin-top: 0.25rem;
+    margin-top: 0.1rem;
     display: none;
   }
   
@@ -272,13 +411,28 @@ import Toast from '../../components/Toast.astro';
     border-color: #dc2626;
   }
   
-  .form-group {
-    margin-bottom: 0;
-  }
-  
   .form-input.error,
   .form-textarea.error {
     border-color: #dc2626;
+  }
+
+  @media (max-width: 640px) {
+    .reserva-form-container {
+      padding: 1.5rem 1rem;
+    }
+
+    .reserva-form {
+      gap: 1rem;
+    }
+
+    .form-row.two-cols {
+      grid-template-columns: 1fr;
+    }
+
+    .btn-full {
+      width: 100%;
+      max-width: none;
+    }
   }
 </style>
 
@@ -425,7 +579,10 @@ import Toast from '../../components/Toast.astro';
       console.log('Datos a enviar:', data);
       console.log('============================');
       
-      const apiBase = import.meta.env.PUBLIC_CMS_API_URL || 'http://localhost:3000';
+      const apiBase = import.meta.env.PUBLIC_CMS_API_URL?.trim();
+      const requestUrl = apiBase && !apiBase.startsWith('/')
+        ? `${apiBase}/api/reservas`
+        : '/api/reservas';
       
       try {
         // Mostrar estado de envío
@@ -436,9 +593,9 @@ import Toast from '../../components/Toast.astro';
           submitButton.disabled = true;
         }
         
-        console.log(`Enviando a: ${apiBase}/api/reservas`);
+        console.log(`Enviando a: ${requestUrl}`);
         
-        const response = await fetch(`${apiBase}/api/reservas`, {
+        const response = await fetch(requestUrl, {
           method: 'POST',
           mode: 'cors',
           headers: {

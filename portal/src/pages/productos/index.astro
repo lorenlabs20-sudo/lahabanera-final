@@ -1,6 +1,5 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import PageHero from '../../components/PageHero.astro';
 import { fetchCmsData } from '../../lib/config';
 
 // Fetch all data from CMS in one request
@@ -10,17 +9,28 @@ const categorias = data.categorias || [];
 ---
 
 <MainLayout title="Productos" description="Catalogo de productos caprinos de Finca La Habanera - Quesos, yogures, leche y mas">
-  <!-- Hero -->
-  <PageHero 
-    title="Nuestros Productos"
-    subtitle="Descubra nuestra variedad de productos lacteos caprinos artesanales, elaborados con amor y tradicion en nuestra finca"
-    backgroundImage="https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=1920&q=80"
-    height="medium"
-    badge="Catalogo"
-  />
+  <section class="productos-hero">
+    <div class="container productos-hero__inner">
+      <div class="productos-hero__content">
+        <h1 class="productos-hero__title">Sabor natural y tradicional de nuestra finca</h1>
+        <p class="productos-hero__text">
+          Descubrimos una experiencia auténtica con leche, queso y mantequilla artesanales,
+          elaborados con tradición, cuidado y el sabor genuino de la finca.
+        </p>
+      </div>
 
-  <section class="section productos-page">
+      <div class="productos-hero__media">
+        <img
+          src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=1200&q=80"
+          alt="Botella de leche, queso y mantequilla sobre mesa de madera"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section productos-page" id="catalogo-productos">
     <div class="container">
+      <h2 class="filtros-titulo">Filtrar Producto</h2>
       <!-- Filtros por categoria -->
       <div class="filtros">
         <button class="filtro-btn active" data-categoria="todos">
@@ -81,8 +91,81 @@ const categorias = data.categorias || [];
 </MainLayout>
 
 <style>
+  .productos-hero {
+    background: #F5F0E8;
+    padding: 120px 40px 60px;
+  }
+
+  .productos-hero__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .productos-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .productos-hero__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.5rem, 4vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: #3E2723;
+    margin: 0 0 1rem;
+    max-width: 540px;
+  }
+
+  .productos-hero__text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #6D4C41;
+    max-width: 420px;
+    margin: 0;
+  }
+
+  .productos-hero__media img {
+    display: block;
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 16px 30px rgba(61, 35, 20, 0.12);
+  }
+
+  @media (max-width: 900px) {
+    .productos-hero {
+      padding: 100px 20px 40px;
+    }
+
+    .productos-hero__inner {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .productos-hero__media {
+      order: -1;
+    }
+
+    .productos-hero__title,
+    .productos-hero__text {
+      max-width: 100%;
+    }
+  }
+
   .productos-page {
     background-color: var(--color-crema);
+  }
+
+  .filtros-titulo {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.7rem;
+    color: #3E2723;
+    margin: 0 0 1rem;
+    text-align: center;
   }
   
   .filtros {
@@ -117,23 +200,37 @@ const categorias = data.categorias || [];
   }
   
   .productos-grid {
-    margin-bottom: 2rem;
+    margin-bottom: 3.5rem;
   }
   
   .producto-card {
     display: flex;
     flex-direction: column;
+    max-width: 345px;
+    min-height: 400px;
+    margin: 0 auto;
+  }
+  
+  .producto-card .card-image {
+    height: 250px;
   }
   
   .producto-card .card-content {
     display: flex;
     flex-direction: column;
     flex: 1;
+    gap: 8px;
+    padding: 1rem 1rem 2rem;
   }
   
   .producto-card .badge {
     width: fit-content;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
+  }
+  
+  .producto-card .card-text {
+    margin: 0;
+    min-height: 72px;
   }
   
   .producto-card .btn {

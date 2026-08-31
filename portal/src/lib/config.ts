@@ -1,7 +1,23 @@
 // Configuración centralizada del Portal
-// La URL del CMS se obtiene de variables de entorno
+// En desarrollo usamos el proxy de Vite para no cruzar origen.
+// En producción se usa la URL pública real del CMS.
 
-export const CMS_URL = import.meta.env.CMS_URL || 'http://localhost:3000';
+const getCmsBaseUrl = () => {
+  const publicUrl = import.meta.env.PUBLIC_CMS_API_URL?.trim();
+
+  if (publicUrl) {
+    return publicUrl.replace(/\/$/, '');
+  }
+
+  if (import.meta.env.DEV) {
+    return '';
+  }
+
+  return import.meta.env.CMS_URL || 'http://localhost:3000';
+};
+
+export const CMS_URL = getCmsBaseUrl();
+
 export interface HeroSlide {
   id: string
   tipo: 'imagen' | 'video'
@@ -16,12 +32,14 @@ export interface HeroSlide {
 // Función para obtener datos del CMS
 export async function fetchCmsData() {
   try {
-    const response = await fetch(`${CMS_URL}/api/public/data`);
-    
+    const baseUrl = getCmsBaseUrl();
+    const endpoint = baseUrl ? `${baseUrl}/api/public/data` : '/api/public/data';
+    const response = await fetch(endpoint);
+
     if (!response.ok) {
       throw new Error(`Error fetching CMS data: ${response.status}`);
     }
-    
+
     return await response.json();
   } catch (error) {
     console.error('Error fetching CMS data:', error);

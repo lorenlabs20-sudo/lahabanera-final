@@ -1,6 +1,5 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import PageHero from "../../components/PageHero.astro";
 import Toast from "../../components/Toast.astro";
 import { fetchCmsData } from "../../lib/config";
 
@@ -14,14 +13,25 @@ const config = data.configuracion;
   description="Contacte a Finca La Habanera - Telefono, email, WhatsApp y formulario de contacto"
 >
   <Toast />
-  <!-- Hero -->
-  <PageHero
-    title="Contactenos"
-    subtitle="Estamos aqui para ayudarle. Contactenos por telefono, email o WhatsApp, o complete el formulario y le responderemos a la brevedad."
-    backgroundImage="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=1920&q=80"
-    height="medium"
-    badge="Atencion Personalizada"
-  />
+
+  <section class="contacto-hero">
+    <div class="container contacto-hero__inner">
+      <div class="contacto-hero__content">
+        <h1 class="contacto-hero__title">Estamos aquí para ayudarte</h1>
+        <p class="contacto-hero__text">
+          Escríbenos por teléfono, correo o WhatsApp, o completa el formulario y te responderemos
+          con toda la información que necesitas sobre nuestros productos, visitas y atención personalizada.
+        </p>
+      </div>
+
+      <div class="contacto-hero__media">
+        <img
+          src="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=1200&q=80"
+          alt="Contacto con Finca La Habanera"
+        />
+      </div>
+    </div>
+  </section>
 
   <section class="section contacto-page">
     <div class="container">
@@ -316,6 +326,71 @@ const config = data.configuracion;
 </MainLayout>
 
 <style>
+  .contacto-hero {
+    background: #F5F0E8;
+    padding: 120px 40px 60px;
+  }
+
+  .contacto-hero__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .contacto-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .contacto-hero__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.5rem, 4vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: #3E2723;
+    margin: 0 0 1rem;
+    max-width: 540px;
+  }
+
+  .contacto-hero__text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #6D4C41;
+    max-width: 420px;
+    margin: 0;
+  }
+
+  .contacto-hero__media img {
+    display: block;
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 16px 30px rgba(61, 35, 20, 0.12);
+  }
+
+  @media (max-width: 900px) {
+    .contacto-hero {
+      padding: 100px 20px 40px;
+    }
+
+    .contacto-hero__inner {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .contacto-hero__media {
+      order: -1;
+    }
+
+    .contacto-hero__title,
+    .contacto-hero__text {
+      max-width: 100%;
+    }
+  }
+
   .contacto-page {
     background-color: var(--color-crema);
   }
@@ -433,38 +508,106 @@ const config = data.configuracion;
   }
 
   .contacto-form-container {
-    background-color: white;
-    padding: 2rem;
-    border-radius: 1rem;
-    box-shadow: 0 4px 20px rgba(61, 35, 20, 0.1);
+    background-color: #fff;
+    padding: 2.25rem 1.75rem;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(61, 35, 20, 0.08);
   }
 
   .contacto-form-container h2 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--color-chocolate);
-    margin-bottom: 1.5rem;
+    font-size: clamp(1.6rem, 2.1vw, 1.8rem);
+    font-weight: 700;
+    color: #2C1810;
+    margin: 0 0 2.5rem;
+  }
+
+  .contacto-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
   }
 
   .form-row {
-    margin-bottom: 1rem;
+    margin: 0;
   }
 
   .form-row.two-cols {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 1.25rem;
   }
 
   @media (min-width: 640px) {
     .form-row.two-cols {
       grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
     }
   }
 
-  .btn-full {
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    gap: 0.5rem;
+  }
+
+  .form-label {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    font-weight: 500;
+    color: #5C3A21;
+    letter-spacing: 0.01em;
+  }
+
+  .form-input,
+  .form-textarea {
     width: 100%;
-    margin-top: 0.5rem;
+    border: 1px solid #D4C5B5;
+    border-radius: 10px;
+    background-color: #fff;
+    color: #2C1810;
+    font-size: 0.95rem;
+    padding: 0.8rem 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .form-input {
+    min-height: 46px;
+  }
+
+  .form-textarea {
+    min-height: 100px;
+    height: 100px;
+    resize: vertical;
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder {
+    color: #999;
+    font-size: 0.875rem;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    outline: none;
+    border-color: #2C1810;
+    box-shadow: 0 0 0 3px rgba(44, 24, 16, 0.06);
+  }
+
+  .btn-full {
+    width: auto;
+    max-width: 220px;
+    margin: 0.25rem auto 0;
+    padding: 0.9rem 1.75rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  .btn-full:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    filter: brightness(0.98);
   }
 
   .success-message {
@@ -491,7 +634,7 @@ const config = data.configuracion;
   .error-message {
     color: #dc2626;
     font-size: 0.75rem;
-    margin-top: 0.25rem;
+    margin-top: 0.1rem;
     display: none;
   }
 
@@ -504,13 +647,28 @@ const config = data.configuracion;
     border-color: #dc2626;
   }
 
-  .form-group {
-    margin-bottom: 0;
-  }
-
   .form-input.error,
   .form-textarea.error {
     border-color: #dc2626;
+  }
+
+  @media (max-width: 640px) {
+    .contacto-form-container {
+      padding: 1.5rem 1rem;
+    }
+
+    .contacto-form {
+      gap: 1rem;
+    }
+
+    .form-row.two-cols {
+      grid-template-columns: 1fr;
+    }
+
+    .btn-full {
+      width: 100%;
+      max-width: none;
+    }
   }
 </style>
 
@@ -651,8 +809,10 @@ const config = data.configuracion;
         fechaSolicitud: new Date().toISOString(),
       };
 
-      const apiBase =
-        import.meta.env.PUBLIC_CMS_API_URL || "http://localhost:3000";
+      const apiBase = import.meta.env.PUBLIC_CMS_API_URL?.trim();
+      const requestUrl = apiBase && !apiBase.startsWith('/')
+        ? `${apiBase}/api/mensajes`
+        : '/api/mensajes';
 
       try {
         // Mostrar estado de envío
@@ -665,7 +825,7 @@ const config = data.configuracion;
           submitButton.disabled = true;
         }
 
-        const response = await fetch(`${apiBase}/api/mensajes`, {
+        const response = await fetch(requestUrl, {
           method: "POST",
           mode: "cors",
           headers: {

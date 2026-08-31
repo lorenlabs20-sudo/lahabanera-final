@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Lato:wght@400;700;900&display=swap');
+
 /* FINCA LA HABANERA - PORTAL WEB */
 /* Paleta de colores: Tonos Lacteos */
 
@@ -25,8 +27,8 @@
   --color-error: #9E4A4A;
   
   /* Tipografia */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Merriweather', 'Georgia', serif;
+  --font-sans: 'Lato', Arial, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
 }
 
 * {
@@ -40,6 +42,31 @@ html, body {
   padding: 0;
   width: 100%;
   overflow-x: hidden;
+  font-family: var(--font-sans);
+}
+
+body,
+button,
+input,
+textarea,
+select,
+a,
+p,
+span,
+div,
+li,
+ul,
+ol {
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif);
 }
 
 @media (max-width: 640px) {

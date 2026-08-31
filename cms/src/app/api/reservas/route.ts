@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     if (!nombre || !email || !fecha || !personas) {
       return NextResponse.json(
         { error: 'Nombre, email, fecha y número de personas son requeridos' },
-        { status: 400 }
+        { status: 400, headers: CORS_HEADERS }
       )
     }
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     if (!emailRegex.test(email)) {
       return NextResponse.json(
         { error: 'Email inválido' },
-        { status: 400 }
+        { status: 400, headers: CORS_HEADERS }
       )
     }
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     if (typeof personas !== 'number' || personas < 1) {
       return NextResponse.json(
         { error: 'El número de personas debe ser mayor a 0' },
-        { status: 400 }
+        { status: 400, headers: CORS_HEADERS }
       )
     }
 

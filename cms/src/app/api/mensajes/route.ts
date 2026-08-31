@@ -35,16 +35,16 @@ export async function POST(request: Request) {
     if (!nombre || !email || !asunto || !mensaje) {
       return NextResponse.json(
         { error: 'Nombre, email, asunto y mensaje son requeridos' },
-        { status: 400 }
+        { status: 400, headers: CORS_HEADERS }
       )
     }
 
     // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/
     if (!emailRegex.test(email)) {
       return NextResponse.json(
         { error: 'Email inválido' },
-        { status: 400 }
+        { status: 400, headers: CORS_HEADERS }
       )
     }
 

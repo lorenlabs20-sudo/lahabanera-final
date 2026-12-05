@@ -1,11 +1,25 @@
-<header id="main-header">
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<header id="main-header" class="home-header">
   <nav class="navbar">
     <div class="container nav-container">
-      <a href="/" class="logo">
+      <a href="/" class="logo" aria-label="Finca Caprina La Habanera, Inicio">
         <img src="/Logo.png" alt="Finca La Habanera" />
       </a>
       
-      <button class="hamburger" aria-label="Menú" aria-expanded="false" type="button">
+      <button
+        class="hamburger"
+        aria-label="Abrir menú de navegación"
+        aria-controls="primary-navigation"
+        aria-expanded="false"
+        type="button"
+      >
         <span></span>
         <span></span>
         <span></span>
@@ -13,15 +27,29 @@
 
       <div class="mobile-overlay" aria-hidden="true"></div>
       
-      <ul class="nav-menu desktop-nav">
-        <li><a href="/"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><span>Inicio</span></a></li>
-        <li><a href="/productos"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10l1 4H6l1-4Z"/><path d="M6 8h12v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8Z"/><path d="M9 12h6"/><path d="M10 15h4"/></svg></span><span>Productos</span></a></li>
-        <li><a href="/galeria"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m8 14 2.5-3 2 2.4 3.5-4.4"/></svg></span><span>Galería</span></a></li>
-        <li><a href="/turismo"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20V8l6-4 6 4v12"/><path d="M10 20v-5h4v5"/></svg></span><span>Turismo</span></a></li>
-        <li><a href="/contacto"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 8 8 6 8-6"/></svg></span><span>Contacto</span></a></li>
+      <ul class="nav-menu desktop-nav" id="primary-navigation" aria-label="Navegación principal">
+        <li><a href="/" aria-current={currentPath === "/" ? "page" : undefined}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><span>Inicio</span></a></li>
+        <li><a href="/productos" aria-current={currentPath === "/productos" ? "page" : undefined}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10l1 4H6l1-4Z"/><path d="M6 8h12v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8Z"/><path d="M9 12h6"/><path d="M10 15h4"/></svg></span><span>Productos</span></a></li>
+        <li><a href="/galeria" aria-current={currentPath === "/galeria" ? "page" : undefined}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m8 14 2.5-3 2 2.4 3.5-4.4"/></svg></span><span>Galería</span></a></li>
+        <li><a href="/turismo" aria-current={currentPath === "/turismo" ? "page" : undefined}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20V8l6-4 6 4v12"/><path d="M10 20v-5h4v5"/></svg></span><span>Turismo</span></a></li>
+        <li><a href="/contacto" aria-current={currentPath === "/contacto" ? "page" : undefined}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 8 8 6 8-6"/></svg></span><span>Contacto</span></a></li>
       </ul>
     </div>
   </nav>
+
+  <svg class="header-wave" aria-hidden="true" viewBox="0 0 1440 58" preserveAspectRatio="none">
+    <path d="M0 26C210 58 350 5 570 28c215 23 300 38 512 8 142-20 250-25 358-8v30H0Z" fill="#EFE0C8"></path>
+    <path d="M0 36c190-8 350 26 548 12 233-16 336-49 552-24 135 16 232 20 340 7v27H0Z" fill="#F5EBDD"></path>
+    <path d="M0 17c170 35 310 14 493 1 220-16 345 38 540 22 155-13 275-24 407-9" fill="none" stroke="#777D42" stroke-width="2"></path>
+  </svg>
+
+  <img
+    class="header-botanical"
+    src="/hoja-laurel-aislada-sobre-fondo-transparente_191095-13790.avif"
+    alt=""
+    aria-hidden="true"
+    decoding="async"
+  />
   
   <style>
     #main-header {
@@ -169,6 +197,12 @@
       transition: all 0.2s ease;
     }
 
+    .hamburger:focus-visible,
+    .nav-menu a:focus-visible {
+      outline: 3px solid #6B7350;
+      outline-offset: 3px;
+    }
+
     .hamburger:hover {
       background: rgba(255, 241, 219, 0.95);
     }
@@ -233,6 +267,23 @@
     }
     
     @media (max-width: 768px) {
+      .nav-container {
+        min-height: 64px;
+        padding: 6px 16px;
+      }
+
+      #main-header.scrolled .nav-container {
+        padding: 6px 16px;
+      }
+
+      .logo img {
+        height: 52px;
+      }
+
+      #main-header.scrolled .logo img {
+        height: 46px;
+      }
+
       .hamburger {
         display: flex;
       }
@@ -260,10 +311,12 @@
         transform: none;
         z-index: 1000;
         margin-top: 0;
+        visibility: hidden;
       }
       
       .nav-menu.active {
         right: 0;
+        visibility: visible;
       }
 
       .menu-close {
@@ -317,34 +370,273 @@
         stroke-width: 1.8;
       }
     }
+
+    #main-header.home-header {
+      height: 90px;
+      background: #F5EBDD;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .home-header .navbar {
+      background: transparent;
+      z-index: 2;
+    }
+
+    .header-wave {
+      position: absolute;
+      z-index: 1;
+      bottom: -12px;
+      left: 0;
+      width: 100%;
+      height: 32px;
+      pointer-events: none;
+    }
+
+    .home-header .nav-container,
+    .home-header.scrolled .nav-container {
+      min-height: 90px;
+      padding: 7px clamp(24px, 4vw, 56px);
+    }
+
+    .home-header .logo {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .home-header .logo img,
+    .home-header.scrolled .logo img {
+      display: block;
+      width: auto;
+      height: 76px;
+      object-fit: contain;
+    }
+
+    #main-header.home-header.scrolled {
+      height: 90px;
+      background: #F5EBDD;
+      box-shadow: 0 2px 12px rgba(53, 33, 23, 0.08);
+    }
+
+    #main-header.home-header.scrolled .nav-container {
+      padding: 7px clamp(24px, 4vw, 56px);
+    }
+
+    #main-header.home-header.scrolled .logo img {
+      height: 76px;
+    }
+
+    .home-header .desktop-nav {
+      gap: clamp(18px, 2.2vw, 34px);
+    }
+
+    .home-header .desktop-nav .nav-icon {
+      display: none;
+    }
+
+    .home-header .desktop-nav a,
+    #main-header.home-header.scrolled .desktop-nav a {
+      padding: 10px 4px;
+      color: #482714;
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 0;
+      transition: color 0.2s ease;
+    }
+
+    .home-header .desktop-nav a::before {
+      display: none;
+    }
+
+    .home-header .desktop-nav a:hover,
+    #main-header.home-header.scrolled .desktop-nav a:hover {
+      color: #777D42;
+    }
+
+    .home-header .desktop-nav a[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      left: 4px;
+      height: 2px;
+      background: #777D42;
+    }
+
+    .header-botanical {
+      position: absolute;
+      z-index: 4;
+      top: -2px;
+      right: 8px;
+      width: 145px;
+      height: 78px;
+      object-fit: contain;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .home-header .hamburger {
+      background: transparent;
+      border-color: rgba(53, 33, 23, 0.25);
+      box-shadow: none;
+    }
+
+    .home-header .hamburger:hover,
+    .home-header .hamburger:focus-visible {
+      background: rgba(107, 115, 80, 0.1);
+    }
+
+    .home-header .hamburger span,
+    #main-header.home-header.scrolled .hamburger span {
+      background: #352117;
+    }
+
+    @media (max-width: 768px) {
+      #main-header.home-header,
+      #main-header.home-header.scrolled {
+        height: 64px;
+      }
+
+      .header-botanical {
+        display: none;
+      }
+
+      .header-wave {
+        bottom: -8px;
+        height: 22px;
+      }
+
+      #main-header.home-header .nav-container,
+      #main-header.home-header.scrolled .nav-container {
+        min-height: 64px;
+        padding: 6px 16px;
+      }
+
+      #main-header.home-header .logo img,
+      #main-header.home-header.scrolled .logo img {
+        height: 52px;
+      }
+
+      .home-header .hamburger {
+        z-index: 1002;
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+        padding: 0.55rem;
+      }
+
+      .home-header .mobile-overlay {
+        inset: 64px 0 0;
+        z-index: 1000;
+        background: rgba(53, 33, 23, 0.28);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+      }
+
+      .home-header .nav-menu {
+        top: 66px;
+        right: 12px;
+        width: min(86vw, 320px);
+        max-height: calc(100dvh - 92px);
+        min-height: 0;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: 12px;
+        border: 1px solid rgba(53, 33, 23, 0.1);
+        border-radius: 14px;
+        background: #F3EBDD;
+        box-shadow: 0 12px 28px rgba(53, 33, 23, 0.14);
+        z-index: 1001;
+        overflow-y: auto;
+        transition: right 0.25s ease, visibility 0.25s ease;
+      }
+
+      .home-header .nav-menu {
+        visibility: hidden;
+      }
+
+      .home-header .nav-menu.active {
+        right: 12px;
+        visibility: visible;
+      }
+
+      .home-header .nav-menu a {
+        padding: 12px 14px;
+        color: #352117;
+        font-size: 1rem;
+        border-radius: 8px;
+      }
+
+      .home-header .nav-menu a:hover,
+      .home-header .nav-menu a[aria-current="page"] {
+        color: #352117;
+        background: rgba(107, 115, 80, 0.12);
+      }
+
+      .home-header .nav-menu a[aria-current="page"]::after {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #main-header,
+      .hamburger,
+      .hamburger span,
+      .mobile-overlay,
+      .nav-menu {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
   
   <script>
-    const hamburger = document.querySelector('.hamburger');
-    const navMenu = document.querySelector('.nav-menu');
-    const overlay = document.querySelector('.mobile-overlay');
-    const closeButton = document.querySelector('.menu-close');
+    const hamburger = document.querySelector<HTMLButtonElement>('.hamburger');
+    const navMenu = document.querySelector<HTMLUListElement>('.nav-menu');
+    const overlay = document.querySelector<HTMLElement>('.mobile-overlay');
     const header = document.getElementById('main-header');
+    const mobileNav = window.matchMedia('(max-width: 768px)');
 
-    const closeMenu = () => {
-      hamburger?.classList.remove('active');
-      navMenu?.classList.remove('active');
-      overlay?.classList.remove('active');
-      hamburger?.setAttribute('aria-expanded', 'false');
-    };
-
-    hamburger?.addEventListener('click', () => {
-      const isOpen = hamburger.classList.toggle('active');
+    const setMenuOpen = (isOpen: boolean) => {
+      hamburger?.classList.toggle('active', isOpen);
+      hamburger?.setAttribute('aria-expanded', String(isOpen));
+      hamburger?.setAttribute('aria-label', isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
       navMenu?.classList.toggle('active', isOpen);
       overlay?.classList.toggle('active', isOpen);
-      hamburger.setAttribute('aria-expanded', String(isOpen));
+      overlay?.setAttribute('aria-hidden', String(!isOpen));
+
+      if (navMenu) {
+        navMenu.inert = mobileNav.matches && !isOpen;
+        navMenu.setAttribute('aria-hidden', String(mobileNav.matches && !isOpen));
+      }
+    };
+
+    setMenuOpen(false);
+
+    hamburger?.addEventListener('click', () => {
+      setMenuOpen(hamburger.getAttribute('aria-expanded') !== 'true');
     });
 
-    closeButton?.addEventListener('click', closeMenu);
-    overlay?.addEventListener('click', closeMenu);
+    overlay?.addEventListener('click', () => setMenuOpen(false));
 
     document.querySelectorAll('.nav-menu a').forEach(link => {
-      link.addEventListener('click', closeMenu);
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && hamburger?.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        hamburger.focus();
+      }
+    });
+
+    mobileNav.addEventListener('change', event => {
+      setMenuOpen(false);
+      if (!event.matches) {
+        navMenu?.removeAttribute('aria-hidden');
+      }
     });
 
     window.addEventListener('scroll', () => {

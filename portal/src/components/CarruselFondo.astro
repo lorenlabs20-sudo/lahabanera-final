@@ -42,8 +42,10 @@ if (slidesActivos.length === 0) {
                         <img
                             src={slide.url}
                             class="carrusel-fondo-media"
-                            alt={slide.titulo || "Fondo"}
+                            alt={slide.titulo || "Cabras de la finca"}
                             loading={index === 0 ? "eager" : "lazy"}
+                            fetchpriority={index === 0 ? "high" : "low"}
+                            decoding="async"
                         />
                     ) : (
                         <div class="carrusel-fondo-video-wrapper">
@@ -82,9 +84,12 @@ if (slidesActivos.length === 0) {
         <!-- Fallback: imagen por defecto si no hay slides -->
         <div class="carrusel-fondo-fallback">
             <img 
-                src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=1920&q=80"
+                src="https://media.istockphoto.com/id/1059302142/es/foto/grupo-de-marr%C3%B3n-cabras-pastando-en-un-prado-herboso.jpg?s=612x612&w=0&k=20&c=K96fUDOk7HmH8nCKwPX79VARdXjUsu7z3erHBHCUbOM="
                 class="carrusel-fondo-media"
-                alt="Fondo por defecto"
+                alt="Cabra en un entorno natural"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
             />
         </div>
     )

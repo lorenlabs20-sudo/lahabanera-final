@@ -2,49 +2,35 @@ import { NextResponse } from 'next/server';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
-
-// 1. Obtener y VALIDAR estrictamente la variable
-const JWT_SECRET = process.env.JWT_SECRET;
-
-if (!JWT_SECRET) {
-  console.error('❌ ERROR CRÍTICO: JWT_SECRET no está definida en las variables de entorno.');
-  // En producción, esto detiene la ejecución para evitar inseguridad
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('Configuración de seguridad incompleta: Falta JWT_SECRET');
-  }
-  // En desarrollo, usamos un valor fallback solo para que TypeScript no llore, 
-  // pero el login fallará o se logueará el error arriba.
-  // NOTA: Lo ideal es que el proceso muera aquí mismo si es crítico.
-}
+import { JWT_ALGORITHM, getJwtSecret } from '@/lib/jwt-secret';
+import { isNonEmptyString, isValidEmail, parseJsonObject } from '@/lib/request-validation';
 
 export async function POST(request: Request) {
+  const secret = getJwtSecret();
+  if (!secret) {
+    return NextResponse.json(
+      { error: 'Configuración de seguridad no disponible' },
+      { status: 503 }
+    );
+  }
+
   try {
-    // ... (código anterior de parseo del body) ...
-    const body = await request.json();
+    const body = await parseJsonObject(request);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      );
+    }
+
     const { email, password } = body;
 
-    if (!email || !password) {
+    if (!isValidEmail(email) || !isNonEmptyString(password, 1024) || password.length < 6) {
       return NextResponse.json({ error: 'Email y contraseña requeridos' }, { status: 400 });
     }
 
-    // Validaciones básicas
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json({ error: 'Formato de email inválido' }, { status: 400 });
-    }
-
-    if (password.length < 6) {
-      return NextResponse.json({ error: 'La contraseña debe tener al menos 6 caracteres' }, { status: 400 });
-    }
-
-    // 2. Verificación doble de seguridad antes de usar JWT_SECRET
-    if (!JWT_SECRET) {
-       return NextResponse.json({ error: 'Error de configuración del servidor' }, { status: 500 });
-    }
-
-    // Buscar usuario según el modelo Prisma real: Usuario
     const usuario = await db.usuario.findUnique({
-      where: { email: email.toLowerCase() },
+      where: { email: email.trim().toLowerCase() },
       select: { id: true, email: true, nombre: true, rol: true, password: true }
     });
 
@@ -54,15 +40,14 @@ export async function POST(request: Request) {
 
     const isPasswordValid = await bcrypt.compare(password, usuario.password);
 
-    if (!isPasswordValid) {
+    if (!isPasswordValid || usuario.rol !== 'admin') {
       return NextResponse.json({ error: 'Credenciales incorrectas' }, { status: 401 });
     }
 
-    // 3. JWT con propiedades reales del modelo Usuario
     const token = jwt.sign(
       { userId: usuario.id, email: usuario.email, role: usuario.rol },
-      JWT_SECRET,
-      { expiresIn: '4h' }
+      secret,
+      { expiresIn: '4h', algorithm: JWT_ALGORITHM }
     );
 
     const response = NextResponse.json({
@@ -83,11 +68,10 @@ export async function POST(request: Request) {
       maxAge: 60 * 60 * 4,
     });
 
-    console.log(`Login exitoso: ${usuario.email}`);
     return response;
 
   } catch (error) {
-    console.error('Error en login:', error);
+    console.error('Error en login');
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
   }
 }

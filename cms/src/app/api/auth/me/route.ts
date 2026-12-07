@@ -1,11 +1,20 @@
 import { NextResponse } from 'next/server';
 import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-for-dev';
+import {
+  getJwtSecret,
+  isValidAdminJwtPayload,
+  JWT_ALGORITHM,
+} from '@/lib/jwt-secret';
 
 export async function GET(request: Request) {
-  // `request.cookies` no siempre está disponible en handler de ruta (Request tipo Fetch)
-  // usamos cabecera Cookie para compatibilidad total.
+  const secret = getJwtSecret();
+  if (!secret) {
+    return NextResponse.json(
+      { error: 'Autenticación no disponible' },
+      { status: 503 }
+    );
+  }
+
   const cookieHeader = request.headers.get('cookie') || '';
   const cookies = Object.fromEntries(
     cookieHeader
@@ -18,14 +27,19 @@ export async function GET(request: Request) {
   );
 
   const token = cookies['auth_token'] || '';
-  console.log('auth/me token (dev trace):', token ? 'PRESENT' : 'MISSING');
 
   if (!token) {
     return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, secret, {
+      algorithms: [JWT_ALGORITHM],
+    });
+    if (!isValidAdminJwtPayload(decoded)) {
+      return NextResponse.json({ error: 'Token inválido' }, { status: 401 });
+    }
+
     return NextResponse.json({
       authenticated: true,
       user: {
@@ -33,7 +47,7 @@ export async function GET(request: Request) {
         nombre: 'Administrador',
       },
     });
-  } catch (error) {
-    return NextResponse.json({ error: 'Token invalido' }, { status: 401 });
+  } catch {
+    return NextResponse.json({ error: 'Token inválido' }, { status: 401 });
   }
 }

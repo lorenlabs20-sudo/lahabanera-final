@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 import { webhookTriggers } from '@/lib/webhook'
+import {
+  isBoolean,
+  isHttpUrl,
+  isNonEmptyString,
+  isOptionalString,
+  parseJsonObject,
+} from '@/lib/request-validation'
 
 // Valid tipos
 const VALID_TIPOS = ['producto', 'galeria', 'general']
@@ -34,7 +42,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ imagenes })
   } catch (error) {
-    console.error('Error fetching imagenes:', error)
+    logCmsError('Error fetching imagenes', error)
     return NextResponse.json(
       { error: 'Error al obtener imágenes' },
       { status: 500 }
@@ -42,33 +50,39 @@ export async function GET(request: Request) {
   }
 }
 
-// POST - Create new imagen (for now just save URL, Supabase Storage later)
+// POST - Create image metadata for an externally hosted image
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { url, nombre, alt, tipo, enGaleria } = body
-
-    if (!url || !nombre) {
+    const body = await parseJsonObject(request)
+    if (!body) {
       return NextResponse.json(
-        { error: 'URL y nombre son requeridos' },
+        { error: 'Solicitud JSON inválida' },
         { status: 400 }
       )
     }
 
-    // Validate tipo if provided
-    if (tipo && !VALID_TIPOS.includes(tipo)) {
+    const { url, nombre, alt, tipo, enGaleria } = body
+
+    if (
+      !isHttpUrl(url, 2048) ||
+      !isNonEmptyString(nombre, 160) ||
+      !isOptionalString(alt, 500) ||
+      (tipo !== undefined &&
+        (typeof tipo !== 'string' || !VALID_TIPOS.includes(tipo))) ||
+      (enGaleria !== undefined && !isBoolean(enGaleria))
+    ) {
       return NextResponse.json(
-        { error: 'Tipo inválido. Debe ser: producto, galeria o general' },
+        { error: 'Datos de imagen inválidos' },
         { status: 400 }
       )
     }
 
     const imagen = await db.imagen.create({
       data: {
-        url,
-        nombre,
-        alt: alt || null,
-        tipo: tipo || 'general',
+        url: url.trim(),
+        nombre: nombre.trim(),
+        alt: typeof alt === 'string' ? alt.trim() || null : null,
+        tipo: typeof tipo === 'string' ? tipo : 'general',
         enGaleria: enGaleria ?? false,
       },
     })
@@ -80,7 +94,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ imagen }, { status: 201 })
   } catch (error) {
-    console.error('Error creating imagen:', error)
+    logCmsError('Error creating imagen', error)
     return NextResponse.json(
       { error: 'Error al crear imagen' },
       { status: 500 }

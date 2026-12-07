@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 import { webhookTriggers } from '@/lib/webhook'
+import {
+  isNonEmptyString,
+  isOptionalString,
+  parseJsonObject,
+} from '@/lib/request-validation'
 
 // GET - Get single categoria
 export async function GET(
@@ -39,7 +45,7 @@ export async function GET(
 
     return NextResponse.json({ categoria: result })
   } catch (error) {
-    console.error('Error fetching categoria:', error)
+    logCmsError('Error fetching categoria', error)
     return NextResponse.json(
       { error: 'Error al obtener categoría' },
       { status: 500 }
@@ -54,8 +60,25 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const body = await request.json()
+    const body = await parseJsonObject(request)
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+
     const { nombre, descripcion } = body
+
+    if (
+      (nombre !== undefined && !isNonEmptyString(nombre, 120)) ||
+      (descripcion !== undefined && !isOptionalString(descripcion, 5000))
+    ) {
+      return NextResponse.json(
+        { error: 'Datos de categoría inválidos' },
+        { status: 400 }
+      )
+    }
 
     // Check if categoria exists
     const existingCategoria = await db.categoria.findUnique({
@@ -70,10 +93,10 @@ export async function PUT(
     }
 
     // If nombre is being changed, check for duplicates
-    if (nombre && nombre !== existingCategoria.nombre) {
+    if (typeof nombre === 'string' && nombre.trim() !== existingCategoria.nombre) {
       const duplicate = await db.categoria.findFirst({
         where: {
-          nombre,
+          nombre: nombre.trim(),
           id: { not: id },
         },
       })
@@ -89,8 +112,13 @@ export async function PUT(
     const categoria = await db.categoria.update({
       where: { id },
       data: {
-        nombre: nombre ?? existingCategoria.nombre,
-        descripcion: descripcion !== undefined ? descripcion : existingCategoria.descripcion,
+        nombre: typeof nombre === 'string' ? nombre.trim() : existingCategoria.nombre,
+        descripcion:
+          descripcion !== undefined
+            ? typeof descripcion === 'string'
+              ? descripcion.trim() || null
+              : descripcion
+            : existingCategoria.descripcion,
       },
     })
 
@@ -99,7 +127,7 @@ export async function PUT(
 
     return NextResponse.json({ categoria })
   } catch (error) {
-    console.error('Error updating categoria:', error)
+    logCmsError('Error updating categoria', error)
     return NextResponse.json(
       { error: 'Error al actualizar categoría' },
       { status: 500 }
@@ -152,7 +180,7 @@ export async function DELETE(
       message: 'Categoría eliminada correctamente',
     })
   } catch (error) {
-    console.error('Error deleting categoria:', error)
+    logCmsError('Error deleting categoria', error)
     return NextResponse.json(
       { error: 'Error al eliminar categoría' },
       { status: 500 }

@@ -825,8 +825,6 @@ const config = data.configuracion;
           submitButton.disabled = true;
         }
 
-        console.log('Contact form request URL:', requestUrl);
-
         const response = await fetch(requestUrl, {
           method: "POST",
           headers: {
@@ -836,8 +834,6 @@ const config = data.configuracion;
         });
 
         if (response.ok) {
-          const responseData = await response.json();
-
           window.toast?.success(
             "¡Mensaje enviado con éxito! Le responderemos a la brevedad.",
           );
@@ -855,7 +851,7 @@ const config = data.configuracion;
             // Si no es JSON, dejamos el mensaje por defecto.
           }
 
-          console.error("Error en el envío:", errorText);
+          console.error("Error al enviar el formulario de contacto (HTTP):", response.status);
           window.toast?.error(errorMessage);
 
           // Restaurar botón
@@ -867,8 +863,8 @@ const config = data.configuracion;
             submitButton.disabled = false;
           }
         }
-      } catch (error) {
-        console.error("Error de conexión:", error);
+      } catch {
+        console.error("Error de conexión al enviar el formulario de contacto.");
         window.toast?.error(
           "Error de conexión. Verifique su conexión a internet.",
         );

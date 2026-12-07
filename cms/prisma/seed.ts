@@ -7,15 +7,15 @@ import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-// Las credenciales del admin deben venir del .env del proyecto.
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-
-if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
-  throw new Error('Faltan ADMIN_EMAIL o ADMIN_PASSWORD en el archivo .env del CMS');
-}
-
 async function main() {
+  // Las credenciales del admin deben venir del .env del proyecto.
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+
+  if (!adminEmail || !adminPassword) {
+    throw new Error('Faltan ADMIN_EMAIL o ADMIN_PASSWORD en el archivo .env del CMS');
+  }
+
   console.log('🌱 Iniciando seed de la base de datos...\n');
 
   // ===========================================
@@ -35,17 +35,17 @@ async function main() {
   // 2. CREAR USUARIO ADMIN
   // ===========================================
   console.log('👤 Creando usuario administrador...');
-  const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 12);
+  const hashedPassword = await bcrypt.hash(adminPassword, 12);
 
-  const admin = await prisma.usuario.create({
+  await prisma.usuario.create({
     data: {
-      email: ADMIN_EMAIL,
+      email: adminEmail,
       password: hashedPassword,
       nombre: 'Administrador',
       rol: 'admin',
     },
   });
-  console.log(`   ✓ Admin creado: ${admin.email}\n`);
+  console.log('   ✓ Cuenta administradora creada\n');
 
   // ===========================================
   // 3. CREAR CATEGORIAS
@@ -318,22 +318,19 @@ async function main() {
   console.log('✅ SEED COMPLETADO EXITOSAMENTE');
   console.log('═════════════════════════════════════════════════');
   console.log('\n📊 Resumen de datos creados:');
-  console.log(`   • Usuarios: 1 (${ADMIN_EMAIL})`);
+  console.log('   • Usuarios: 1 (administrador)');
   console.log(`   • Categorias: ${categorias.length}`);
   console.log(`   • Productos: ${productos.length}`);
   console.log(`   • Imagenes: ${imagenes.length}`);
   console.log(`   • Reservas: ${reservas.length}`);
   console.log(`   • Mensajes: ${mensajes.length}`);
   console.log(`   • Configuracion: 1`);
-  console.log('\n🔑 Credenciales de administrador:');
-  console.log(`   Email: ${ADMIN_EMAIL}`);
-  console.log(`   Password: ${ADMIN_PASSWORD}`);
   console.log('═════════════════════════════════════════════════\n');
 }
 
 main()
-  .catch((e) => {
-    console.error('❌ Error durante el seed:', e);
+  .catch(() => {
+    console.error('❌ Error durante el seed. Se omitieron detalles para proteger las credenciales.');
     process.exit(1);
   })
   .finally(async () => {

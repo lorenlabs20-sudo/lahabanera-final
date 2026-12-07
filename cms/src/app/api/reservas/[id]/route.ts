@@ -1,5 +1,13 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
+import {
+  isNonEmptyString,
+  isOptionalString,
+  isValidDateOnly,
+  isValidEmail,
+  isIntegerInRange,
+} from '@/lib/request-validation'
 
 // Valid estados
 const VALID_ESTADOS = ['pendiente', 'confirmada', 'cancelada']
@@ -25,7 +33,7 @@ export async function GET(
 
     return NextResponse.json({ reserva })
   } catch (error) {
-    console.error('Error fetching reserva:', error)
+    logCmsError('Error fetching reserva', error)
     return NextResponse.json(
       { error: 'Error al obtener reserva' },
       { status: 500 }
@@ -40,8 +48,40 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const body = await request.json()
-    const { nombre, email, telefono, fecha, personas, comentarios, estado } = body
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+    const data = body as Record<string, unknown>
+    const { nombre, email, telefono, fecha, personas, comentarios, estado } = data
+
+    if (
+      (nombre !== undefined && !isNonEmptyString(nombre, 120)) ||
+      (email !== undefined && !isValidEmail(email)) ||
+      (telefono !== undefined && !isOptionalString(telefono, 40)) ||
+      (fecha !== undefined && !isValidDateOnly(fecha)) ||
+      (personas !== undefined && !isIntegerInRange(personas, 1, 50)) ||
+      (comentarios !== undefined && !isOptionalString(comentarios, 2000)) ||
+      (estado !== undefined &&
+        (typeof estado !== 'string' || !VALID_ESTADOS.includes(estado)))
+    ) {
+      return NextResponse.json(
+        { error: 'Datos de reserva inválidos' },
+        { status: 400 }
+      )
+    }
 
     // Check if reserva exists
     const existingReserva = await db.reserva.findUnique({
@@ -55,49 +95,22 @@ export async function PUT(
       )
     }
 
-    // Validate estado if provided
-    if (estado && !VALID_ESTADOS.includes(estado)) {
-      return NextResponse.json(
-        { error: 'Estado inválido. Debe ser: pendiente, confirmada o cancelada' },
-        { status: 400 }
-      )
-    }
-
-    // Validate email if provided
-    if (email) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      if (!emailRegex.test(email)) {
-        return NextResponse.json(
-          { error: 'Email inválido' },
-          { status: 400 }
-        )
-      }
-    }
-
-    // Validate personas if provided
-    if (personas !== undefined && (typeof personas !== 'number' || personas < 1)) {
-      return NextResponse.json(
-        { error: 'El número de personas debe ser mayor a 0' },
-        { status: 400 }
-      )
-    }
-
     const reserva = await db.reserva.update({
       where: { id },
       data: {
-        nombre: nombre ?? existingReserva.nombre,
-        email: email ?? existingReserva.email,
-        telefono: telefono !== undefined ? telefono : existingReserva.telefono,
-        fecha: fecha ?? existingReserva.fecha,
-        personas: personas ?? existingReserva.personas,
-        comentarios: comentarios !== undefined ? comentarios : existingReserva.comentarios,
-        estado: estado ?? existingReserva.estado,
+        nombre: typeof nombre === 'string' ? nombre.trim() : existingReserva.nombre,
+        email: typeof email === 'string' ? email.trim() : existingReserva.email,
+        telefono: telefono !== undefined ? (typeof telefono === 'string' ? telefono.trim() || null : telefono) : existingReserva.telefono,
+        fecha: typeof fecha === 'string' ? fecha : existingReserva.fecha,
+        personas: typeof personas === 'number' ? personas : existingReserva.personas,
+        comentarios: comentarios !== undefined ? (typeof comentarios === 'string' ? comentarios.trim() || null : comentarios) : existingReserva.comentarios,
+        estado: typeof estado === 'string' ? estado : existingReserva.estado,
       },
     })
 
     return NextResponse.json({ reserva })
   } catch (error) {
-    console.error('Error updating reserva:', error)
+    logCmsError('Error updating reserva', error)
     return NextResponse.json(
       { error: 'Error al actualizar reserva' },
       { status: 500 }
@@ -134,7 +147,7 @@ export async function DELETE(
       message: 'Reserva eliminada correctamente',
     })
   } catch (error) {
-    console.error('Error deleting reserva:', error)
+    logCmsError('Error deleting reserva', error)
     return NextResponse.json(
       { error: 'Error al eliminar reserva' },
       { status: 500 }

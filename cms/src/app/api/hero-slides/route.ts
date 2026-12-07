@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 import { webhookTriggers } from '@/lib/webhook'
+import {
+  isBoolean,
+  isIntegerInRange,
+  isNonEmptyString,
+  isOptionalString,
+  isValidHeroSlideUrl,
+  parseJsonObject,
+} from '@/lib/request-validation'
 
 // GET - Obtener todos los slides
 export async function GET() {
@@ -11,7 +20,7 @@ export async function GET() {
 
     return NextResponse.json({ slides })
   } catch (error) {
-    console.error('Error fetching slides:', error)
+    logCmsError('Error fetching slides', error)
     return NextResponse.json(
       { error: 'Error al obtener los slides' },
       { status: 500 }
@@ -22,59 +31,46 @@ export async function GET() {
 // POST - Crear un nuevo slide
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
+    const body = await parseJsonObject(request)
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+
     const { tipo, url, titulo, subtitulo, duracion, orden, activo } = body
 
-    // Validar datos requeridos
-    if (!tipo || !url) {
+    if (
+      (tipo !== 'imagen' && tipo !== 'video') ||
+      !isValidHeroSlideUrl(url, tipo) ||
+      !isOptionalString(titulo, 200) ||
+      !isOptionalString(subtitulo, 1000) ||
+      (duracion !== undefined &&
+        duracion !== null &&
+        !isIntegerInRange(duracion, 1, 30)) ||
+      (orden !== undefined && !isIntegerInRange(orden, 0, 10000)) ||
+      (activo !== undefined && !isBoolean(activo))
+    ) {
       return NextResponse.json(
-        { error: 'Tipo y URL son requeridos' },
+        { error: 'Datos del slide inválidos' },
         { status: 400 }
       )
     }
 
-    // Validar tipo
-    if (!['imagen', 'video'].includes(tipo)) {
-      return NextResponse.json(
-        { error: 'Tipo debe ser "imagen" o "video"' },
-        { status: 400 }
-      )
-    }
+    const duracionVal = typeof duracion === 'number' ? duracion : 5
 
-    // Validar URL según tipo
-    if (tipo === 'video') {
-      const isYouTube = url.includes('youtube.com') || url.includes('youtu.be')
-      const isVimeo = url.includes('vimeo.com')
-      const isDirectVideo = url.match(/\.(mp4|webm|ogg)$/i)
-
-      if (!isYouTube && !isVimeo && !isDirectVideo) {
-        return NextResponse.json(
-          { error: 'URL de video no válida. Soporta YouTube, Vimeo o videos directos (.mp4, .webm, .ogg)' },
-          { status: 400 }
-        )
-      }
-    }
-
-    // Validar duración
-    const duracionVal = duracion || 5
-    if (duracionVal < 1 || duracionVal > 30) {
-      return NextResponse.json(
-        { error: 'La duración debe estar entre 1 y 30 segundos' },
-        { status: 400 }
-      )
-    }
-
-    // Obtener el orden más alto para el nuevo slide
     const slidesCount = await db.heroSlide.count()
 
     const slide = await db.heroSlide.create({
       data: {
         tipo,
-        url,
-        titulo: titulo || null,
-        subtitulo: subtitulo || null,
+        url: url.trim(),
+        titulo: typeof titulo === 'string' ? titulo.trim() || null : null,
+        subtitulo:
+          typeof subtitulo === 'string' ? subtitulo.trim() || null : null,
         duracion: duracionVal,
-        orden: orden !== undefined ? orden : slidesCount,
+        orden: typeof orden === 'number' ? orden : slidesCount,
         activo: activo !== undefined ? activo : true,
       }
     })
@@ -84,7 +80,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ slide }, { status: 201 })
   } catch (error) {
-    console.error('Error creating slide:', error)
+    logCmsError('Error creating slide', error)
     return NextResponse.json(
       { error: 'Error al crear el slide' },
       { status: 500 }

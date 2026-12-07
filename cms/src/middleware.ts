@@ -1,48 +1,97 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
+import {
+  getJwtSecret,
+  isValidAdminJwtPayload,
+  JWT_ALGORITHM,
+} from '@/lib/jwt-secret';
 
-// Clave secreta para verificar el JWT (debe coincidir con la usada en el backend)
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'default_secret_key'
-);
-
-// Definir rutas públicas (no requieren autenticación)
-const publicPaths = [
-  '/admin/login',
-  '/api/auth/login', // Asegura que esta ruta también sea pública
-  '/api/public', // Rutas públicas del portal, incluyendo /api/public/data
-];
+const publicFormPaths = new Set(['/api/reservas', '/api/mensajes']);
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const pathname = request.nextUrl.pathname.replace(/\/$/, '') || '/';
+  const method = request.method.toUpperCase();
 
-  // Verificar si la ruta es pública
-  const isPublicPath = publicPaths.some((path) =>
-    pathname.startsWith(path)
-  );
-
-  // Si es una ruta pública, continuar sin verificar autenticación
-  if (isPublicPath) {
+  if (pathname === '/api/public' || pathname.startsWith('/api/public/')) {
     return NextResponse.next();
   }
 
-  // Obtener la cookie de autenticación
-  const token = request.cookies.get('auth_token')?.value; // Cambiado de 'token' a 'auth_token'
+  if (publicFormPaths.has(pathname)) {
+    if (method === 'POST' || method === 'OPTIONS') {
+      return NextResponse.next();
+    }
 
-  // Si no hay token, redirigir al login
+    if (method !== 'GET') {
+      return new NextResponse(null, {
+        status: 405,
+        headers: { Allow: 'GET, POST, OPTIONS' },
+      });
+    }
+  }
+
+  if (pathname === '/admin/login' && method === 'GET') {
+    return NextResponse.next();
+  }
+
+  if (pathname === '/api/auth/login' && method === 'POST') {
+    return NextResponse.next();
+  }
+
+  if (pathname === '/api/auth/logout') {
+    if (method === 'POST') {
+      return NextResponse.next();
+    }
+
+    return new NextResponse(null, {
+      status: 405,
+      headers: { Allow: 'POST' },
+    });
+  }
+
+  if (
+    (pathname === '/admin/login' && method !== 'GET') ||
+    (pathname === '/api/auth/login' && method !== 'POST')
+  ) {
+    return new NextResponse(null, {
+      status: 405,
+      headers: { Allow: pathname === '/admin/login' ? 'GET' : 'POST' },
+    });
+  }
+
+  const secret = getJwtSecret();
+  if (!secret) {
+    return NextResponse.json(
+      { error: 'Autenticación no disponible' },
+      { status: 503 }
+    );
+  }
+
+  const token = request.cookies.get('auth_token')?.value;
+
   if (!token) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
+    }
+
     const url = request.nextUrl.clone();
     url.pathname = '/admin/login';
     return NextResponse.redirect(url);
   }
 
   try {
-    // Verificar el token JWT
-    await jwtVerify(token, JWT_SECRET);
-    // Si el token es válido, continuar
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
+      algorithms: [JWT_ALGORITHM],
+    });
+    if (!isValidAdminJwtPayload(payload)) {
+      throw new Error('Invalid session claims');
+    }
+
     return NextResponse.next();
-  } catch (error) {
-    // Si el token es inválido, redirigir al login
+  } catch {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
+    }
+
     const url = request.nextUrl.clone();
     url.pathname = '/admin/login';
     return NextResponse.redirect(url);
@@ -51,5 +100,5 @@ export async function middleware(request: NextRequest) {
 
 // Configurar las rutas a las que se aplica el middleware
 export const config = {
-  matcher: ['/admin/:path*', '/api/:path*'], // Ajusta según tus rutas protegidas
+  matcher: ['/admin/:path*', '/api/:path*'],
 };

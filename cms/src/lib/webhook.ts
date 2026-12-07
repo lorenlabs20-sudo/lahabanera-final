@@ -1,6 +1,7 @@
 // ===========================================
 // WEBHOOK SERVICE - Trigger Portal Rebuild
 // ===========================================
+import { logCmsError } from '@/lib/logging';
 
 export async function triggerPortalRebuild(options: {
   reason: string
@@ -55,7 +56,7 @@ export async function triggerPortalRebuild(options: {
 
     return true;
   } catch (error) {
-    console.error('[WEBHOOK] Excepción al disparar rebuild:', error instanceof Error ? error.message : 'Error desconocido');
+    logCmsError('[WEBHOOK] Excepción al disparar rebuild', error);
     return false;
   }
 }

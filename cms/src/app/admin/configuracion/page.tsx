@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast"
 import HeroSlidesManager from "@/components/ui/HeroSlidesManager"
 
 interface Configuracion {
-  id: string
+  id?: string
   telefono: string
   email: string
   whatsapp: string

@@ -1,24 +1,30 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
+import {
+  getJwtSecret,
+  isValidAdminJwtPayload,
+  JWT_ALGORITHM,
+} from '@/lib/jwt-secret';
 
-// ==========================================
-// 1. VALIDACIÓN ESTRICTA DE ENTORNO
-// ==========================================
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16) {
-  throw new Error("ERROR DE SEGURIDAD: Falta JWT_SECRET o es demasiado corta (< 16 chars). Revisa tu archivo .env.local");
+function requireJwtSecret(): string {
+  const secret = getJwtSecret()
+  if (!secret) {
+    throw new Error("ERROR DE SEGURIDAD: Falta JWT_SECRET o es demasiado corta (< 16 chars). Revisa tu archivo .env.local")
+  }
+  return secret
 }
+
+const JWT_SECRET = requireJwtSecret()
 
 if (!process.env.ADMIN_PASSWORD) {
   throw new Error("ERROR DE SEGURIDAD: Falta ADMIN_PASSWORD. Revisa tu archivo .env.local");
 }
 
-const JWT_SECRET = process.env.JWT_SECRET;
-
 export interface JWTPayload {
   userId: string;
   email: string;
-  role: string;
+  role: 'admin';
   iat?: number;
   exp?: number;
 }
@@ -35,13 +41,28 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 export const comparePassword = verifyPassword;
 
 export function generateToken(payload: object): string {
-  // Usamos la variable validada arriba
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '4h' });
+  return jwt.sign(payload, JWT_SECRET, {
+    expiresIn: '4h',
+    algorithm: JWT_ALGORITHM,
+  });
 }
 
 export function verifyToken(token: string): JWTPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+    const decoded = jwt.verify(token, JWT_SECRET, {
+      algorithms: [JWT_ALGORITHM],
+    });
+    if (!isValidAdminJwtPayload(decoded)) {
+      return null;
+    }
+
+    return {
+      userId: decoded.userId,
+      email: decoded.email,
+      role: decoded.role,
+      exp: decoded.exp,
+      ...(typeof decoded.iat === 'number' ? { iat: decoded.iat } : {}),
+    };
   } catch {
     return null;
   }

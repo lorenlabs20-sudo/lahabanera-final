@@ -5,6 +5,7 @@
 // en una sola petición, optimizando la carga inicial.
 
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 
 // GET - Obtener todos los datos públicos del CMS
@@ -100,7 +101,7 @@ export async function GET() {
       },
     })
   } catch (error) {
-    console.error('Error fetching public data:', error)
+    logCmsError('Error fetching public data', error)
     return NextResponse.json(
       { error: 'Error al obtener datos públicos' },
       { status: 500 }

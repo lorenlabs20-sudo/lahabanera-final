@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 import { webhookTriggers } from '@/lib/webhook'
+import {
+  isBoolean,
+  isIntegerInRange,
+  isOptionalString,
+  isValidHeroSlideUrl,
+  parseJsonObject,
+} from '@/lib/request-validation'
 
 // GET - Obtener un slide por ID
 export async function GET(
@@ -30,7 +38,7 @@ export async function GET(
 
     return NextResponse.json({ slide })
   } catch (error) {
-    console.error('Error fetching slide:', error)
+    logCmsError('Error fetching slide', error)
     return NextResponse.json(
       { error: 'Error al obtener el slide' },
       { status: 500 }
@@ -53,47 +61,31 @@ export async function PUT(
       )
     }
 
-    const body = await request.json()
+    const body = await parseJsonObject(request)
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+
     const { tipo, url, titulo, subtitulo, duracion, orden, activo } = body
 
-    // Validaciones
-    if (tipo && !['imagen', 'video'].includes(tipo)) {
+    if (
+      (tipo !== undefined && tipo !== 'imagen' && tipo !== 'video') ||
+      (url !== undefined && !isOptionalString(url, 2048)) ||
+      (titulo !== undefined && !isOptionalString(titulo, 200)) ||
+      (subtitulo !== undefined && !isOptionalString(subtitulo, 1000)) ||
+      (duracion !== undefined && !isIntegerInRange(duracion, 1, 30)) ||
+      (orden !== undefined && !isIntegerInRange(orden, 0, 10000)) ||
+      (activo !== undefined && !isBoolean(activo))
+    ) {
       return NextResponse.json(
-        { error: 'Tipo debe ser "imagen" o "video"' },
+        { error: 'Datos del slide inválidos' },
         { status: 400 }
       )
     }
 
-    if (url) {
-      if (tipo === 'video' || body.tipo === 'video') {
-        const isYouTube = url.includes('youtube.com') || url.includes('youtu.be')
-        const isVimeo = url.includes('vimeo.com')
-        const isDirectVideo = url.match(/\.(mp4|webm|ogg)$/i)
-
-        if (!isYouTube && !isVimeo && !isDirectVideo) {
-          return NextResponse.json(
-            { error: 'URL de video no válida. Soporta YouTube, Vimeo o videos directos (.mp4, .webm, .ogg)' },
-            { status: 400 }
-          )
-        }
-      }
-    }
-
-    if (duracion !== undefined && (duracion < 1 || duracion > 30)) {
-      return NextResponse.json(
-        { error: 'La duración debe estar entre 1 y 30 segundos' },
-        { status: 400 }
-      )
-    }
-
-    if (orden !== undefined && orden < 0) {
-      return NextResponse.json(
-        { error: 'El orden debe ser un número positivo' },
-        { status: 400 }
-      )
-    }
-
-    // Verificar que el slide existe
     const existingSlide = await db.heroSlide.findUnique({
       where: { id }
     })
@@ -105,14 +97,26 @@ export async function PUT(
       )
     }
 
+    const tipoEfectivo = tipo === undefined ? existingSlide.tipo : tipo
+    const urlEfectiva = url === undefined ? existingSlide.url : url
+    if (
+      (tipoEfectivo !== 'imagen' && tipoEfectivo !== 'video') ||
+      !isValidHeroSlideUrl(urlEfectiva, tipoEfectivo)
+    ) {
+      return NextResponse.json(
+        { error: 'URL de slide inválida para el tipo indicado' },
+        { status: 400 }
+      )
+    }
+
     const slide = await db.heroSlide.update({
       where: { id },
       data: {
-        tipo: tipo || undefined,
-        url: url || undefined,
+        tipo: typeof tipo === 'string' ? tipo : undefined,
+        url: typeof url === 'string' ? url.trim() : undefined,
         titulo: titulo !== undefined ? titulo : undefined,
         subtitulo: subtitulo !== undefined ? subtitulo : undefined,
-        duracion: duracion || undefined,
+        duracion: typeof duracion === 'number' ? duracion : undefined,
         orden: orden !== undefined ? orden : undefined,
         activo: activo !== undefined ? activo : undefined,
       }
@@ -122,7 +126,7 @@ export async function PUT(
 
     return NextResponse.json({ slide })
   } catch (error) {
-    console.error('Error updating slide:', error)
+    logCmsError('Error updating slide', error)
     return NextResponse.json(
       { error: 'Error al actualizar el slide' },
       { status: 500 }
@@ -165,7 +169,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: 'Slide eliminado correctamente' })
   } catch (error) {
-    console.error('Error deleting slide:', error)
+    logCmsError('Error deleting slide', error)
     return NextResponse.json(
       { error: 'Error al eliminar el slide' },
       { status: 500 }

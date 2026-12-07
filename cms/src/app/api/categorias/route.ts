@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 import { webhookTriggers } from '@/lib/webhook'
+import {
+  isNonEmptyString,
+  isOptionalString,
+  parseJsonObject,
+} from '@/lib/request-validation'
 
 // GET - List all categorias with producto count
 export async function GET() {
@@ -25,7 +31,7 @@ export async function GET() {
 
     return NextResponse.json({ categorias: result })
   } catch (error) {
-    console.error('Error fetching categorias:', error)
+    logCmsError('Error fetching categorias', error)
     return NextResponse.json(
       { error: 'Error al obtener categorías' },
       { status: 500 }
@@ -36,19 +42,26 @@ export async function GET() {
 // POST - Create new categoria
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { nombre, descripcion } = body
-
-    if (!nombre) {
+    const body = await parseJsonObject(request)
+    if (!body) {
       return NextResponse.json(
-        { error: 'El nombre es requerido' },
+        { error: 'Solicitud JSON inválida' },
         { status: 400 }
       )
     }
 
-    // Check if categoria with same name exists
+    const { nombre, descripcion } = body
+
+    if (!isNonEmptyString(nombre, 120) || !isOptionalString(descripcion, 5000)) {
+      return NextResponse.json(
+        { error: 'Datos de categoría inválidos' },
+        { status: 400 }
+      )
+    }
+
+    const nombreNormalizado = nombre.trim()
     const existingCategoria = await db.categoria.findFirst({
-      where: { nombre },
+      where: { nombre: nombreNormalizado },
     })
 
     if (existingCategoria) {
@@ -60,8 +73,9 @@ export async function POST(request: Request) {
 
     const categoria = await db.categoria.create({
       data: {
-        nombre,
-        descripcion: descripcion || null,
+        nombre: nombreNormalizado,
+        descripcion:
+          typeof descripcion === 'string' ? descripcion.trim() || null : null,
       },
     })
 
@@ -70,7 +84,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ categoria }, { status: 201 })
   } catch (error) {
-    console.error('Error creating categoria:', error)
+    logCmsError('Error creating categoria', error)
     return NextResponse.json(
       { error: 'Error al crear categoría' },
       { status: 500 }

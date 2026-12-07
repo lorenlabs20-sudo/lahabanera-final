@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 import { webhookTriggers } from '@/lib/webhook'
+import {
+  isNonEmptyString,
+  isOptionalString,
+  parseJsonObject,
+} from '@/lib/request-validation'
 
 // GET /api/productos/[id] - Obtener producto por id
 export async function GET(
@@ -25,7 +31,7 @@ export async function GET(
 
     return NextResponse.json({ producto })
   } catch (error) {
-    console.error('Error fetching producto:', error)
+    logCmsError('Error fetching producto', error)
     return NextResponse.json({ error: 'Error al obtener producto' }, { status: 500 })
   }
 }
@@ -37,17 +43,47 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    console.log('[API] PUT /api/productos/' + id)
-    const body = await request.json()
-    console.log('[API] PUT body:', body)
+    const body = await parseJsonObject(request)
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+
     const { nombre, descripcion, imagen, categoriaId, activo } = body
 
-    const dataToUpdate: any = {}
-    if (nombre !== undefined) dataToUpdate.nombre = nombre
-    if (descripcion !== undefined) dataToUpdate.descripcion = descripcion
-    if (imagen !== undefined) dataToUpdate.imagen = imagen
-    if (categoriaId !== undefined) dataToUpdate.categoriaId = categoriaId
-    if (activo !== undefined) dataToUpdate.activo = activo
+    if (
+      (nombre !== undefined && !isNonEmptyString(nombre, 100)) ||
+      (descripcion !== undefined && !isOptionalString(descripcion, 500)) ||
+      (imagen !== undefined && !isOptionalString(imagen, 2048)) ||
+      (categoriaId !== undefined && !isNonEmptyString(categoriaId, 191)) ||
+      (activo !== undefined && typeof activo !== 'boolean')
+    ) {
+      return NextResponse.json(
+        { error: 'Datos de producto inválidos' },
+        { status: 400 }
+      )
+    }
+
+    const dataToUpdate: {
+      nombre?: string
+      descripcion?: string | null
+      imagen?: string | null
+      categoriaId?: string
+      activo?: boolean
+    } = {}
+    if (typeof nombre === 'string') dataToUpdate.nombre = nombre.trim()
+    if (descripcion !== undefined) {
+      dataToUpdate.descripcion =
+        typeof descripcion === 'string' ? descripcion.trim() || null : descripcion
+    }
+    if (imagen !== undefined) {
+      dataToUpdate.imagen =
+        typeof imagen === 'string' ? imagen.trim() || null : imagen
+    }
+    if (typeof categoriaId === 'string') dataToUpdate.categoriaId = categoriaId
+    if (typeof activo === 'boolean') dataToUpdate.activo = activo
 
     if (Object.keys(dataToUpdate).length === 0) {
       return NextResponse.json({ error: 'No hay campos para actualizar' }, { status: 400 })
@@ -111,7 +147,7 @@ export async function PUT(
 
     return NextResponse.json({ producto: productoConContador })
   } catch (error) {
-    console.error('Error updating producto:', error)
+    logCmsError('Error updating producto', error)
     return NextResponse.json({ error: 'Error al actualizar producto' }, { status: 500 })
   }
 }
@@ -122,7 +158,6 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params
-    console.log('[API] DELETE /api/productos/' + id)
 
     // Obtener el producto antes de eliminarlo para saber su categoría
     const existing = await db.producto.findUnique({
@@ -144,7 +179,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('Error deleting producto:', error)
+    logCmsError('Error deleting producto', error)
     return NextResponse.json({ error: 'Error al eliminar producto' }, { status: 500 })
   }
 }

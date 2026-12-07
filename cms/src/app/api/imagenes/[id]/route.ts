@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 import { webhookTriggers } from '@/lib/webhook'
+import {
+  isBoolean,
+  isNonEmptyString,
+  isOptionalString,
+  parseJsonObject,
+} from '@/lib/request-validation'
+
+const VALID_TIPOS = ['producto', 'galeria', 'general']
 
 // GET - Get single imagen
 export async function GET(
@@ -23,7 +32,7 @@ export async function GET(
 
     return NextResponse.json({ imagen })
   } catch (error) {
-    console.error('Error fetching imagen:', error)
+    logCmsError('Error fetching imagen', error)
     return NextResponse.json(
       { error: 'Error al obtener imagen' },
       { status: 500 }
@@ -38,8 +47,28 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const body = await request.json()
+    const body = await parseJsonObject(request)
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+
     const { nombre, alt, tipo, enGaleria } = body
+
+    if (
+      (nombre !== undefined && !isNonEmptyString(nombre, 160)) ||
+      (alt !== undefined && !isOptionalString(alt, 500)) ||
+      (tipo !== undefined &&
+        (typeof tipo !== 'string' || !VALID_TIPOS.includes(tipo))) ||
+      (enGaleria !== undefined && !isBoolean(enGaleria))
+    ) {
+      return NextResponse.json(
+        { error: 'Datos de imagen inválidos' },
+        { status: 400 }
+      )
+    }
 
     // Check if imagen exists
     const existingImagen = await db.imagen.findUnique({
@@ -53,20 +82,17 @@ export async function PUT(
       )
     }
 
-    const VALID_TIPOS = ['producto', 'galeria', 'general']
-    if (tipo && !VALID_TIPOS.includes(tipo)) {
-      return NextResponse.json(
-        { error: 'Tipo inválido. Debe ser: producto, galeria o general' },
-        { status: 400 }
-      )
-    }
-
     const imagen = await db.imagen.update({
       where: { id },
       data: {
-        nombre: nombre ?? existingImagen.nombre,
-        alt: alt !== undefined ? alt : existingImagen.alt,
-        tipo: tipo ?? existingImagen.tipo,
+        nombre: typeof nombre === 'string' ? nombre.trim() : existingImagen.nombre,
+        alt:
+          alt !== undefined
+            ? typeof alt === 'string'
+              ? alt.trim() || null
+              : alt
+            : existingImagen.alt,
+        tipo: typeof tipo === 'string' ? tipo : existingImagen.tipo,
         enGaleria: enGaleria !== undefined ? enGaleria : existingImagen.enGaleria,
       },
     })
@@ -78,7 +104,7 @@ export async function PUT(
 
     return NextResponse.json({ imagen })
   } catch (error) {
-    console.error('Error updating imagen:', error)
+    logCmsError('Error updating imagen', error)
     return NextResponse.json(
       { error: 'Error al actualizar imagen' },
       { status: 500 }
@@ -122,7 +148,7 @@ export async function DELETE(
       message: 'Imagen eliminada correctamente',
     })
   } catch (error) {
-    console.error('Error deleting imagen:', error)
+    logCmsError('Error deleting imagen', error)
     return NextResponse.json(
       { error: 'Error al eliminar imagen' },
       { status: 500 }

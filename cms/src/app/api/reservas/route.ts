@@ -1,13 +1,20 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
+import {
+  getPublicFormCorsHeaders,
+  isAllowedPublicFormOrigin,
+} from '@/lib/public-form-cors'
+import {
+  isNonEmptyString,
+  isOptionalString,
+  isValidDateOnly,
+  isValidEmail,
+  isIntegerInRange,
+  parseJsonObject,
+} from '@/lib/request-validation'
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-}
-
-// GET - List all reservas (public route for now, protect later)
+// GET - List all reservas (access is restricted by middleware)
 export async function GET() {
   try {
     const reservas = await db.reserva.findMany({
@@ -16,68 +23,86 @@ export async function GET() {
       },
     })
 
-    return NextResponse.json({ reservas }, { headers: CORS_HEADERS })
+    return NextResponse.json({ reservas })
   } catch (error) {
-    console.error('Error fetching reservas:', error)
+    logCmsError('Error fetching reservas', error)
     return NextResponse.json(
       { error: 'Error al obtener reservas' },
-      { status: 500, headers: CORS_HEADERS }
+      { status: 500 }
     )
   }
 }
 
 // POST - Create reserva from public form
 export async function POST(request: Request) {
+  const origin = request.headers.get('origin')
+  const headers = getPublicFormCorsHeaders(origin)
+
+  if (!isAllowedPublicFormOrigin(origin)) {
+    return NextResponse.json(
+      { error: 'Origen no permitido' },
+      { status: 403, headers }
+    )
+  }
+
+  const data = await parseJsonObject(request)
+  if (!data) {
+    return NextResponse.json(
+      { error: 'Solicitud JSON inválida' },
+      { status: 400, headers }
+    )
+  }
+
+  const { nombre, email, telefono, fecha, personas, comentarios } = data
+
+  if (
+    !isNonEmptyString(nombre, 120) ||
+    !isValidEmail(email) ||
+    !isValidDateOnly(fecha) ||
+    !isIntegerInRange(personas, 1, 50) ||
+    !isOptionalString(telefono, 40) ||
+    !isOptionalString(comentarios, 2000)
+  ) {
+    return NextResponse.json(
+      { error: 'Datos de reserva inválidos o incompletos' },
+      { status: 400, headers }
+    )
+  }
+
   try {
-    const body = await request.json()
-    const { nombre, email, telefono, fecha, personas, comentarios } = body
-
-    if (!nombre || !email || !fecha || !personas) {
-      return NextResponse.json(
-        { error: 'Nombre, email, fecha y número de personas son requeridos' },
-        { status: 400, headers: CORS_HEADERS }
-      )
-    }
-
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: 'Email inválido' },
-        { status: 400, headers: CORS_HEADERS }
-      )
-    }
-
-    // Validate personas is a positive number
-    if (typeof personas !== 'number' || personas < 1) {
-      return NextResponse.json(
-        { error: 'El número de personas debe ser mayor a 0' },
-        { status: 400, headers: CORS_HEADERS }
-      )
-    }
-
     const reserva = await db.reserva.create({
       data: {
-        nombre,
-        email,
-        telefono: telefono || null,
+        nombre: nombre.trim(),
+        email: email.trim(),
+        telefono: typeof telefono === 'string' ? telefono.trim() || null : null,
         fecha,
         personas,
-        comentarios: comentarios || null,
+        comentarios:
+          typeof comentarios === 'string' ? comentarios.trim() || null : null,
         estado: 'pendiente',
       },
     })
 
-    return NextResponse.json({ reserva }, { status: 201, headers: CORS_HEADERS })
+    return NextResponse.json({ reserva }, { status: 201, headers })
   } catch (error) {
-    console.error('Error creating reserva:', error)
+    logCmsError('Error creating reserva', error)
     return NextResponse.json(
       { error: 'Error al crear reserva' },
-      { status: 500, headers: CORS_HEADERS }
+      { status: 500, headers }
     )
   }
 }
 
-export function OPTIONS() {
-  return NextResponse.json({}, { headers: CORS_HEADERS })
+export function OPTIONS(request: Request) {
+  const origin = request.headers.get('origin')
+  const headers = getPublicFormCorsHeaders(origin)
+
+  if (!isAllowedPublicFormOrigin(origin)) {
+    return NextResponse.json(
+      { error: 'Origen no permitido' },
+      { status: 403, headers }
+    )
+  }
+
+  return new NextResponse(null, { status: 204, headers })
 }

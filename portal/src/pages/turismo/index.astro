@@ -574,11 +574,6 @@ import Toast from '../../components/Toast.astro';
         fechaSolicitud: new Date().toISOString()
       };
       
-      // Mostrar los datos en consola para verificar
-      console.log('=== DATOS DEL FORMULARIO ===');
-      console.log('Datos a enviar:', data);
-      console.log('============================');
-      
       const apiBase = import.meta.env.PUBLIC_CMS_API_URL?.trim();
       const requestUrl = import.meta.env.DEV
         ? '/api/reservas'
@@ -593,8 +588,6 @@ import Toast from '../../components/Toast.astro';
           submitButton.disabled = true;
         }
         
-        console.log(`Enviando a: ${requestUrl}`);
-        
         const response = await fetch(requestUrl, {
           method: 'POST',
           headers: {
@@ -603,15 +596,7 @@ import Toast from '../../components/Toast.astro';
           body: JSON.stringify(data)
         });
         
-        console.log('Respuesta del servidor:', response);
-        console.log('Status:', response.status);
-        console.log('Status text:', response.statusText);
-        
         if (response.ok) {
-          const responseData = await response.json();
-          console.log('Datos de respuesta:', responseData);
-          console.log('✅ Formulario enviado exitosamente!');
-          
           window.toast?.success('¡Solicitud enviada con éxito! Nos pondremos en contacto pronto.');
           
           if (form) form.style.display = 'none';
@@ -627,7 +612,7 @@ import Toast from '../../components/Toast.astro';
             // Si no es JSON, dejamos el mensaje por defecto.
           }
 
-          console.error('Error en el envío:', errorText);
+          console.error('Error al enviar el formulario de turismo (HTTP):', response.status);
           window.toast?.error(errorMessage);
           
           // Restaurar botón
@@ -637,8 +622,8 @@ import Toast from '../../components/Toast.astro';
             submitButton.disabled = false;
           }
         }
-      } catch (error) {
-        console.error('Error de conexión:', error);
+      } catch {
+        console.error('Error de conexión al enviar el formulario de turismo.');
         window.toast?.error('Error de conexión. Verifique su conexión a internet.');
         
         // Restaurar botón

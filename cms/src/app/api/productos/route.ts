@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 import { webhookTriggers } from '@/lib/webhook'
+import {
+  isNonEmptyString,
+  isOptionalString,
+  parseJsonObject,
+} from '@/lib/request-validation'
 
 // GET - List all productos with categoria relation
 export async function GET() {
@@ -33,7 +39,7 @@ export async function GET() {
 
     return NextResponse.json({ productos: productosConContador })
   } catch (error) {
-    console.error('Error fetching productos:', error)
+    logCmsError('Error fetching productos', error)
     return NextResponse.json(
       { error: 'Error al obtener productos' },
       { status: 500 }
@@ -43,17 +49,26 @@ export async function GET() {
 
 // POST - Create new producto
 export async function POST(request: Request) {
-  console.log('===== POST /api/productos EJECUTÁNDOSE =====')
-
   try {
-    const body = await request.json()
+    const body = await parseJsonObject(request)
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+
     const { nombre, descripcion, imagen, categoriaId, activo } = body
 
-    console.log('Datos recibidos:', { nombre, categoriaId })
-
-    if (!nombre || !categoriaId) {
+    if (
+      !isNonEmptyString(nombre, 100) ||
+      !isNonEmptyString(categoriaId, 191) ||
+      !isOptionalString(descripcion, 500) ||
+      !isOptionalString(imagen, 2048) ||
+      (activo !== undefined && typeof activo !== 'boolean')
+    ) {
       return NextResponse.json(
-        { error: 'Nombre y categoriaId son requeridos' },
+        { error: 'Datos de producto inválidos' },
         { status: 400 }
       )
     }
@@ -77,9 +92,9 @@ export async function POST(request: Request) {
 
     const producto = await db.producto.create({
       data: {
-        nombre,
-        descripcion: descripcion || null,
-        imagen: imagen || null,
+        nombre: nombre.trim(),
+        descripcion: typeof descripcion === 'string' ? descripcion.trim() || null : null,
+        imagen: typeof imagen === 'string' ? imagen.trim() || null : null,
         categoriaId,
         activo: activo ?? true,
       },
@@ -96,8 +111,6 @@ export async function POST(request: Request) {
       },
     })
 
-    console.log('Producto creado:', producto.nombre)
-
     // Transformar respuesta con contador actualizado
     const productoConContador = {
       ...producto,
@@ -113,7 +126,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ producto: productoConContador }, { status: 201 })
   } catch (error) {
-    console.error('Error creating producto:', error)
+    logCmsError('Error creating producto', error)
     return NextResponse.json(
       { error: 'Error al crear producto' },
       { status: 500 }

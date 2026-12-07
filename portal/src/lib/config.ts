@@ -40,22 +40,25 @@ export async function fetchCmsData() {
       throw new Error(`Error fetching CMS data: ${response.status}`);
     }
 
-    return await response.json();
+    const data: unknown = await response.json();
+    if (
+      typeof data !== 'object' ||
+      data === null ||
+      !Array.isArray((data as Record<string, unknown>).productos) ||
+      !Array.isArray((data as Record<string, unknown>).categorias) ||
+      !Array.isArray((data as Record<string, unknown>).galeria) ||
+      !Array.isArray((data as Record<string, unknown>).heroSlides) ||
+      typeof (data as Record<string, unknown>).configuracion !== 'object' ||
+      (data as Record<string, unknown>).configuracion === null
+    ) {
+      throw new Error('Invalid CMS public data response');
+    }
+
+    return data;
   } catch (error) {
-    console.error('Error fetching CMS data:', error);
-    return {
-      productos: [],
-      categorias: [],
-      galeria: [],
-      heroSlides: [],
-      configuracion: {
-        telefono: '+53 5 3972047',
-        email: 'lahaban3ra@gmail.com',
-        whatsapp: '+53 5 3972047',
-        direccion: 'Km 38-1/2, Carretera Central, San Pedro, San Jose de Las Lajas, Mayabeque, Cuba',
-        instagram: null,
-        facebook: null,
-      }
-    };
+    console.error('CMS data required for build is unavailable:', error);
+    throw error instanceof Error
+      ? error
+      : new Error('CMS data required for build is unavailable');
   }
 }

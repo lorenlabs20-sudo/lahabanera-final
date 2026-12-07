@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { logCmsError } from '@/lib/logging'
 import { db } from '@/lib/db'
 
 // GET - Get single mensaje
@@ -22,7 +23,7 @@ export async function GET(
 
     return NextResponse.json({ mensaje })
   } catch (error) {
-    console.error('Error fetching mensaje:', error)
+    logCmsError('Error fetching mensaje', error)
     return NextResponse.json(
       { error: 'Error al obtener mensaje' },
       { status: 500 }
@@ -37,8 +38,30 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const body = await request.json()
-    const { leido } = body
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: 'Solicitud JSON inválida' },
+        { status: 400 }
+      )
+    }
+    const { leido } = body as Record<string, unknown>
+
+    if (leido !== undefined && typeof leido !== 'boolean') {
+      return NextResponse.json(
+        { error: 'El campo leido debe ser booleano' },
+        { status: 400 }
+      )
+    }
 
     // Check if mensaje exists
     const existingMensaje = await db.mensaje.findUnique({
@@ -61,7 +84,7 @@ export async function PUT(
 
     return NextResponse.json({ mensaje })
   } catch (error) {
-    console.error('Error updating mensaje:', error)
+    logCmsError('Error updating mensaje', error)
     return NextResponse.json(
       { error: 'Error al actualizar mensaje' },
       { status: 500 }
@@ -98,7 +121,7 @@ export async function DELETE(
       message: 'Mensaje eliminado correctamente',
     })
   } catch (error) {
-    console.error('Error deleting mensaje:', error)
+    logCmsError('Error deleting mensaje', error)
     return NextResponse.json(
       { error: 'Error al eliminar mensaje' },
       { status: 500 }

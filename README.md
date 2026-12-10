@@ -39,6 +39,14 @@ bun run dev
 
 ---
 
+### Compilar el Worker del CMS en Windows
+
+Desde `cms/`, ejecuta `bun run open-next:build`. El script usa junctions de Windows
+para los enlaces de directorios que necesita OpenNext, sin requerir privilegios de
+symlink ni una terminal elevada.
+
+---
+
 ### 3. Instalar Portal (en otra terminal)
 
 ```bash

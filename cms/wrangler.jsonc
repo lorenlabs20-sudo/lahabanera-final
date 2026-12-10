@@ -1,6 +1,9 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "finca-cms",
+  "vars": {
+  "PORTAL_ORIGIN": "https://finca.lahabanera.workers.dev"
+},
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],

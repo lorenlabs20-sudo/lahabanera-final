@@ -1,9 +1,13 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  /* config options here */
+  images: {
+    unoptimized: true,
+  },
   reactStrictMode: false,
 };
 
 export default nextConfig;
+
+initOpenNextCloudflareForDev();

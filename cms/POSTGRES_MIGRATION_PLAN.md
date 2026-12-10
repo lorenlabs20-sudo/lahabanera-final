@@ -84,37 +84,46 @@ Todo comando Prisma futuro debe especificar el esquema correcto:
 
 No se debe ejecutar este comando como parte de la preparacion.
 
-## Prisma Client y scripts actuales
+## Prisma Client y scripts
 
-Actualmente `cms/package.json` no define Prisma con `--schema` y sus scripts apuntan implicitamente al esquema de `prisma/`. Los scripts son:
+SQLite conserva el cliente predeterminado de `@prisma/client`. El cliente PostgreSQL se genera de forma independiente en `src/generated/prisma-postgres/`, directorio excluido de Git.
 
-- db:push
-- db:generate
-- db:migrate
-- db:reset
+Scripts explicitos disponibles:
 
-La configuracion actual debe seguir funcionando con SQLite. En una fase posterior, antes de activar PostgreSQL, se debera anadir una seleccion explicita para unicamente los comandos PostgreSQL. Ejemplos de nombres a considerar:
+- `db:generate:sqlite`
+- `db:generate:postgres`
+- `db:validate:sqlite`
+- `db:validate:postgres`
 
-- db:postgres:generate
-- db:postgres:migrate
+Los scripts `build` y `open-next:build` generan primero el cliente PostgreSQL; el segundo ejecuta despues la construccion OpenNext. `preview` y `deploy` invocan `open-next:build`, asi el cliente se regenera antes de esos builds tambien. No ejecutar el generador PostgreSQL con el esquema SQLite ni cambiar el destino predeterminado de SQLite.
 
-Hasta que esos scripts se autoricen e implementen, no se modifican los scripts existentes ni se ejecuta `prisma generate`.
+Los scripts existentes `db:push`, `db:migrate` y `db:reset` siguen apuntando al esquema SQLite por omision. No usarlos para Neon. Las operaciones PostgreSQL administrativas o de migracion deben especificar `prisma-postgres/schema.prisma`; `DIRECT_URL` queda reservada para esas operaciones y no se usa en consultas de la aplicacion.
 
-## Variables de entorno
+Las versiones instaladas de `prisma`, `@prisma/client` y `@prisma/adapter-neon` son 6.19.2.
 
-Las variables que tendra el entorno PostgreSQL son:
+## Variables de entorno y Cloudflare Workers
 
-```text
-DATABASE_URL=
-DIRECT_URL=
-PORTAL_ORIGIN=
-```
+En desarrollo local, `db.ts` selecciona SQLite. En produccion, obtiene `DATABASE_URL` desde `getCloudflareContext().env` de OpenNext y usa `PrismaNeon`. `DIRECT_URL` no se expone al Worker; Prisma la usa mediante `directUrl` para las operaciones administrativas y migraciones que requieran conexion directa.
 
-No poner valores, URLs, usuarios ni passwords en Git. `DATABASE_URL` puede ser agrupada para la aplicacion y `DIRECT_URL` directa para migraciones.
+Las variables de produccion se configuran en Cloudflare, no en `wrangler.jsonc` ni en archivos versionados:
 
-Estas variables no sustituyen ni eliminan las variables SQLite ya existentes. Los `.env` reales no fueron modificados.
+- Secretos: `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`, `WEBHOOK_SECRET`, `PORTAL_WEBHOOK_URL` y `RESEND_API_KEY`.
+- Variables no secretas: `PORTAL_ORIGIN`, `EMAIL_FROM` y `EMAIL_TO`.
+- `DIRECT_URL`: entorno administrativo/CI para migraciones, no el Worker de la aplicacion.
+
+El cliente de base de datos usa directamente la binding de OpenNext. Los modulos existentes de autenticacion, CORS, webhook y correo leen sus valores mediante `process.env`. Cloudflare documenta que `process.env` se alimenta de las variables y secretos del Worker con `nodejs_compat` y fechas de compatibilidad desde `2025-04-01`; el `compatibility_date` configurado actualmente supera esa fecha. En desarrollo, OpenNext carga las variables de los archivos `.env` locales. No subir `.env` ni `.dev.vars`.
 
 `PORTAL_ORIGIN` debe configurarse en el entorno del CMS con el origen exacto del portal (esquema y host, sin ruta). En produccion se requiere HTTPS. En desarrollo, si no se define, los formularios aceptan los origenes locales `localhost:3001` y `127.0.0.1:3001`. CORS solo permite `POST`, `OPTIONS` y el encabezado `Content-Type`; no habilita credenciales ni sustituye las validaciones del servidor.
+
+## OpenNext y Cloudflare Workers
+
+La configuracion preparada vive en `next.config.ts`, `open-next.config.ts` y `wrangler.jsonc`. El Worker usa `.open-next/worker.js`, assets estaticos en `.open-next/assets`, el binding `ASSETS`, `nodejs_compat` y observabilidad. `build`, `open-next:build` y `preview` estan disponibles; `deploy` solo debe ejecutarse tras autorizacion expresa.
+
+`src/middleware.ts` sigue siendo compatible con el middleware Edge que OpenNext soporta: usa `jose` y APIs Web, sin dependencias Node. Next.js 16 depreca la convencion `middleware` en favor de `proxy`, pero `proxy` usa Node.js y OpenNext aun no declara ese middleware compatible; no renombrar hasta verificar soporte.
+
+El CMS usa `next/image` en las pantallas de administracion. OpenNext requiere un binding `IMAGES` de Cloudflare Images o un loader personalizado para optimizar esas imagenes. No se habilito el binding porque su uso puede generar costes; elegir la opcion antes de publicar.
+
+Cloudflare limita el Worker a 64 MiB sin comprimir. El tamano final y las dependencias incluidas no se han medido porque requieren una construccion de produccion, que puede ejecutar codigo de build dependiente de la base. Validar ese artefacto en una fase posterior con un entorno de build controlado, sin desplegarlo.
 
 ## Procedimiento futuro de migracion inicial
 

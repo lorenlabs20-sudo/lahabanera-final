@@ -1,0 +1,9 @@
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+cloudflare-env.d.ts
+src/generated/prisma-postgres/

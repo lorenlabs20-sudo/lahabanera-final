@@ -6,7 +6,7 @@
     "seed": "npx tsx prisma/seed.ts"
   },
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "bun run db:generate:sqlite && next dev -p 3000",
     "build": "bun run db:generate:postgres && next build",
     "start": "bun run preview",
     "lint": "eslint .",

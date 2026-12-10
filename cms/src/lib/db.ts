@@ -1,6 +1,6 @@
 import { PrismaNeon } from '@prisma/adapter-neon'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { PrismaClient as PostgresPrismaClient } from '../generated/prisma-postgres'
+import { PrismaClient as PostgresPrismaClient } from '@prisma/client'
 import type { PrismaClient as SqlitePrismaClient } from '@prisma/client'
 
 declare global {

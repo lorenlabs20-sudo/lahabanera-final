@@ -17,7 +17,7 @@
     "db:generate:postgres": "prisma generate --schema=prisma-postgres/schema.prisma",
     "db:validate:sqlite": "prisma validate --schema=prisma/schema.prisma",
     "db:validate:postgres": "prisma validate --schema=prisma-postgres/schema.prisma",
-    "open-next:build": "bun run db:generate:postgres && opennextjs-cloudflare build",
+    "open-next:build": "bun run db:generate:postgres && node -r ./scripts/windows-symlink.cjs ./node_modules/@opennextjs/cloudflare/dist/cli/index.js build",
     "preview": "bun run open-next:build && opennextjs-cloudflare preview",
     "deploy": "bun run open-next:build && opennextjs-cloudflare deploy",
     "db:migrate": "prisma migrate dev",
